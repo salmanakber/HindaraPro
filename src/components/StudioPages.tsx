@@ -42,14 +42,14 @@ export function ProjectsArchivePage({
 
         <div className="mt-6 max-w-3xl border-b border-[#e6e2da] pb-8">
           <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-            Hindara Labs · Case Studies &amp; Owned SaaS Archive
+            Hindara Labs · Case Studies &amp; Studio Work
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
-            Client Architectures &amp; Six Owned SaaS Products
+            Client Case Studies &amp; Software Engineering Portfolio
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#524e4a]">
-            A detailed technical catalog of bespoke client builds and live SaaS businesses founded
-            and operated by {FOUNDER_PROFILE.primaryName} under {FOUNDER_PROFILE.studioName}.
+            Explore real platforms, storefronts, mobile apps, and backend integrations engineered by
+            the {FOUNDER_PROFILE.studioName} team—alongside in-house software products we founded.
           </p>
         </div>
 
@@ -249,10 +249,10 @@ export function AboutStudioPage({ onNavigate }: StudioPageProps) {
         <div className="mt-6 grid grid-cols-1 gap-10 border-b border-[#e6e2da] pb-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-              About Founder &amp; Studio
+              About Hindara Labs
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
-              {FOUNDER_PROFILE.primaryName} — Founder &amp; Principal SaaS Architect at Hindara Labs
+              A full-service software &amp; digital product agency founded by {FOUNDER_PROFILE.primaryName}.
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[#3f3b37]">
               {FOUNDER_PROFILE.bioLead}
@@ -269,7 +269,7 @@ export function AboutStudioPage({ onNavigate }: StudioPageProps) {
                 }}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#5b21b6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4c1d95]"
               >
-                Hire {FOUNDER_PROFILE.primaryName}
+                Work With Our Team
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
@@ -312,12 +312,12 @@ export function AboutStudioPage({ onNavigate }: StudioPageProps) {
           />
           <div className="border-t border-[#e6e2da] px-6 py-4">
             <p className="font-display text-sm font-bold text-[#111015]">
-              Independent Multi-Product Engineering Standards
+              Multidisciplinary Software &amp; Product Delivery
             </p>
             <p className="mt-1 text-sm text-[#524e4a]">
-              Every product built at Hindara Labs—from TidyFlow GPS crew apps to TidyAgent&apos;s
-              Webflow, Wix, and Shopify storefront embeds—is architected for zero-bloat speed,
-              clean relational data integrity, and long-term maintainability.
+              Our team works across custom web apps, Python &amp; Node.js APIs, native iOS/Android,
+              React Native, Flutter, Shopify Plus, WooCommerce, Webflow, and cloud automation—tailoring
+              every technical decision to your product goals and growth stage.
             </p>
           </div>
         </div>
@@ -381,14 +381,15 @@ export function ServicesHirePage({ onNavigate }: StudioPageProps) {
         <div className="mt-6 flex flex-col gap-6 border-b border-[#e6e2da] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-              Engineering Services &amp; Hiring Models
+              Agency Services &amp; Engagement Models
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
-              Hire {FOUNDER_PROFILE.primaryName} for SaaS Builds, Shopify &amp; Webflow/Wix AI
+              Partner With Hindara Labs for Custom Web, Mobile, E-Commerce &amp; AI Development
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[#524e4a]">
-              Work directly with the architect of six live SaaS businesses—across multi-tenant web
-              apps, React Native iOS/Android, Shopify App Store products, and Webflow/Wix AI bots.
+              Collaborate with our full-stack engineering, cloud, mobile, and product design team—
+              tailoring the right architecture across web platforms, iOS/Android apps, Shopify Plus,
+              Webflow, Wix, and enterprise APIs.
             </p>
           </div>
           <div className="shrink-0 rounded-xl border border-[#e0dbd0] bg-white px-4 py-3">
@@ -462,17 +463,19 @@ export function ServicesHirePage({ onNavigate }: StudioPageProps) {
           <h2 className="font-display text-2xl font-bold text-[#111015]">
             Core Engineering Surfaces
           </h2>
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {SERVICE_CAPABILITIES.map((cap) => (
               <div
                 key={cap.index}
-                className="rounded-2xl border border-[#e0dbd0] bg-white p-6"
+                className="flex flex-col justify-between rounded-2xl border border-[#e0dbd0] bg-white p-6"
               >
-                <p className="font-mono text-xs font-semibold text-[#5b21b6]">{cap.index}</p>
-                <h3 className="mt-1 font-display text-lg font-bold text-[#111015]">
-                  {cap.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#524e4a]">{cap.description}</p>
+                <div>
+                  <p className="font-mono text-xs font-semibold text-[#5b21b6]">{cap.index}</p>
+                  <h3 className="mt-1 font-display text-lg font-bold text-[#111015]">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#524e4a]">{cap.description}</p>
+                </div>
                 <p className="mt-4 border-t border-[#efece5] pt-3 font-mono text-xs text-[#6d6861]">
                   {cap.stack}
                 </p>

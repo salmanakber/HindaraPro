@@ -2,13 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
+  AGENCY_TRUST_STANDARDS,
   CLIENT_PROJECTS,
   CLIENT_REVIEWS,
   FAQ_ITEMS,
+  METHODOLOGY_PHASES,
   SAAS_VENTURES,
+  SERVICE_CAPABILITIES,
   STUDIO_RATING_SUMMARY,
 } from '../data/portfolio.ts';
-import { applyRouteSeoToHtml, normalizeRoute, ROUTE_SEO } from '../data/seoRoutes.ts';
+import { BLOG_POSTS, filterBlogPosts, getBlogPostBySlug } from '../data/blog.ts';
+import {
+  applyRouteSeoToHtml,
+  normalizeRoute,
+  resolveRouteSeo,
+  ROUTE_SEO,
+} from '../data/seoRoutes.ts';
 import {
   ASSISTANT_LANGUAGES,
   buildClientCaseFocusAction,
@@ -17,8 +26,12 @@ import {
   buildScopeRecommendationAction,
   buildVentureSpotlightAction,
   filterClientProjects,
+  filterTrustStandards,
   filterVentures,
+  getAdjacentMethodologyPhaseId,
   getLocalizedStarterPrompts,
+  getMethodologyPhase,
+  getTrustStandard,
   isRtlText,
   recommendEngagementScope,
   resolveAssistantLanguage,
@@ -26,11 +39,6 @@ import {
   validateHireBrief,
   type HireBriefInput,
 } from './portfolioLogic.ts';
-import {
-  computeExplodedPosition,
-  ECOSYSTEM_NODES,
-  getVentureCameraPose,
-} from './ecosystem3d.ts';
 
 test('filterVentures returns all 6 SaaS products with accurate TidyAgent Webflow/Wix/Shopify copy', () => {
   const result = filterVentures(SAAS_VENTURES, 'all', '');
@@ -150,7 +158,7 @@ test('buildHireScopeSummary generates structured brief details and mailto URI', 
 
   const summary = buildHireScopeSummary(input);
   assert.ok(summary.briefId.startsWith('HL-'));
-  assert.equal(summary.trackTitle, 'React Native, Shopify & AI Build');
+  assert.equal(summary.trackTitle, 'Mobile, E-Commerce & AI Build');
   assert.equal(summary.deliverables.length, 3);
   assert.ok(summary.mailtoHref.startsWith('mailto:hindarapro@gmail.com?subject='));
   assert.ok(summary.formattedBriefText.includes('Suleman Khan'));
@@ -158,20 +166,36 @@ test('buildHireScopeSummary generates structured brief details and mailto URI', 
   assert.ok(summary.formattedBriefText.includes('BrandForge Retail'));
 });
 
-test('ecosystem3d positions all 6 ventures in distinct orbital coordinates and resolves camera poses', () => {
-  assert.equal(ECOSYSTEM_NODES.length, 6);
-  const exploded = computeExplodedPosition([2, 1, -2], [0.5, 0.75, -0.5], 1);
-  assert.deepEqual(exploded, [2.5, 1.75, -2.5]);
-  const clamped = computeExplodedPosition([2, 1, -2], [0.5, 0.75, -0.5], 5);
-  assert.deepEqual(clamped, [2.5, 1.75, -2.5]);
+test('BLOG_POSTS and filterBlogPosts maintain editorial agency articles without alias or public SEO jargon leaks', () => {
+  assert.equal(BLOG_POSTS.length, 4);
+  assert.equal(SERVICE_CAPABILITIES.length, 6);
 
-  const overview = getVentureCameraPose(null);
-  assert.equal(overview.node, null);
-  assert.equal(overview.cameraPos.length, 3);
+  const archPosts = filterBlogPosts(BLOG_POSTS, 'web-architecture', '');
+  assert.equal(archPosts.length, 1);
+  assert.equal(archPosts[0].slug, 'sub-second-web-architecture-for-nextjs-and-shopify-plus');
 
-  const tidyflowPose = getVentureCameraPose('tidyflow');
-  assert.ok(tidyflowPose.node);
-  assert.equal(tidyflowPose.node.domainLabel, 'tidyflowapp.com');
+  const webflowPosts = filterBlogPosts(BLOG_POSTS, 'all', 'Webflow');
+  assert.ok(webflowPosts.some((p) => p.slug === 'ai-chatbots-for-webflow-wix-and-shopify-stores'));
+
+  const forbiddenVisiblePattern = /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse)\b/i;
+  const slugs = new Set<string>();
+  for (const post of BLOG_POSTS) {
+    assert.ok(!slugs.has(post.slug));
+    slugs.add(post.slug);
+    assert.ok(post.coverImagePath.startsWith('/src/assets/images/'));
+    assert.ok(post.keyTakeaways.length >= 3);
+    assert.ok(post.sections.length >= 3);
+    assert.ok(!post.title.includes('Salman'));
+    assert.ok(!post.excerpt.includes('Salman'));
+    assert.equal(forbiddenVisiblePattern.test(post.title), false);
+    assert.equal(forbiddenVisiblePattern.test(post.excerpt), false);
+    assert.equal(forbiddenVisiblePattern.test(post.sections.map((s) => `${s.heading} ${s.paragraphs.join(' ')}`).join(' ')), false);
+    assert.ok(getBlogPostBySlug(post.slug));
+  }
+
+  for (const cap of SERVICE_CAPABILITIES) {
+    assert.equal(forbiddenVisiblePattern.test(`${cap.title} ${cap.stack} ${cap.description}`), false);
+  }
 });
 
 test('recommendEngagementScope selects optimal engagement track and budget from surfaces and stage', () => {
@@ -262,6 +286,12 @@ test('multilingual assistant configuration supports RTL, auto-detect, localized 
 
   const autoPrompts = getLocalizedStarterPrompts('auto', 'advisor');
   assert.ok(autoPrompts.length >= 3);
+  const autoLang = resolveAssistantLanguage('auto');
+  assert.equal(isRtlText(autoLang.welcomeMessage), false);
+  assert.equal(isRtlText(autoLang.inputPlaceholder), false);
+  for (const prompt of autoPrompts) {
+    assert.equal(isRtlText(prompt), false);
+  }
 
   const urduSpeech = sanitizeSpeechText(
     '**TidyFlow** (https://tidyflowapp.com/) فیلڈ سروس کے لیے بہترین ہے۔'
@@ -313,4 +343,78 @@ test('applyRouteSeoToHtml injects unique canonical, OG/Twitter tags, BreadcrumbL
   const faqNode = parsed['@graph'].find((n) => n['@type'] === 'FAQPage');
   assert.ok(faqNode);
   assert.equal((faqNode.mainEntity as unknown[]).length, FAQ_ITEMS.length);
+
+  // Verify /blog and /blog/:slug SEO + BlogPosting JSON-LD injection
+  assert.equal(normalizeRoute('/insights'), '/blog');
+  const blogSlug = 'sub-second-web-architecture-for-nextjs-and-shopify-plus';
+  const blogMeta = resolveRouteSeo(`/blog/${blogSlug}`);
+  assert.equal(blogMeta.ogType, 'article');
+  assert.equal(blogMeta.canonicalUrl, `https://hindaralabs.com/blog/${blogSlug}`);
+
+  const blogPostHtml = applyRouteSeoToHtml(rawHtml, `/blog/${blogSlug}`);
+  assert.ok(blogPostHtml.includes('<meta property="og:type" content="article" />'));
+  assert.ok(blogPostHtml.includes(`href="https://hindaralabs.com/blog/${blogSlug}"`));
+  assert.ok(blogPostHtml.includes('id="route-article-ld"'));
+
+  const articleMatch = blogPostHtml.match(
+    /<script id="route-article-ld" type="application\/ld\+json">([\s\S]*?)<\/script>/
+  );
+  assert.ok(articleMatch);
+  const articleLd = JSON.parse(articleMatch[1]) as Record<string, unknown>;
+  assert.equal(articleLd['@type'], 'BlogPosting');
+  assert.ok(String(articleLd.headline).includes('Sub-Second Storefronts'));
 });
+
+test('METHODOLOGY_PHASES defines complete 0-1 lifecycle from discovery to deployment without jargon leaks', () => {
+  assert.equal(METHODOLOGY_PHASES.length, 5);
+  assert.equal(METHODOLOGY_PHASES[0].id, 'discovery');
+  assert.ok(METHODOLOGY_PHASES[0].title.includes('Discovery'));
+  assert.equal(METHODOLOGY_PHASES[4].id, 'deployment-handover');
+  assert.ok(METHODOLOGY_PHASES[4].title.includes('Deployment'));
+
+  const forbiddenVisiblePattern = /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
+  for (let i = 0; i < METHODOLOGY_PHASES.length; i += 1) {
+    const phase = METHODOLOGY_PHASES[i];
+    assert.equal(phase.step, `0${i + 1}`);
+    assert.ok(phase.activities.length >= 3);
+    assert.ok(phase.deliverables.length >= 3);
+    assert.ok(phase.exitGate.length > 10);
+    const fullCopy = `${phase.title} ${phase.summary} ${phase.focus} ${phase.activities.join(' ')} ${phase.deliverables.join(' ')} ${phase.exitGate}`;
+    assert.equal(forbiddenVisiblePattern.test(fullCopy), false);
+    assert.equal(/salman/i.test(fullCopy), false);
+  }
+
+  assert.equal(getMethodologyPhase(METHODOLOGY_PHASES, 'unknown').id, 'discovery');
+  assert.equal(getMethodologyPhase(METHODOLOGY_PHASES, 'core-engineering').step, '03');
+  assert.equal(getAdjacentMethodologyPhaseId(METHODOLOGY_PHASES, 'discovery', 'prev'), null);
+  assert.equal(getAdjacentMethodologyPhaseId(METHODOLOGY_PHASES, 'discovery', 'next'), 'architecture-design');
+  assert.equal(getAdjacentMethodologyPhaseId(METHODOLOGY_PHASES, 'deployment-handover', 'next'), null);
+});
+
+test('AGENCY_TRUST_STANDARDS and trust helpers cover ownership, senior engineering, and founder access cleanly', () => {
+  assert.equal(AGENCY_TRUST_STANDARDS.length, 6);
+  const titles = AGENCY_TRUST_STANDARDS.map((s) => s.title);
+  assert.ok(titles.includes('100% Code Ownership'));
+  assert.ok(titles.includes('Senior-Led Engineering'));
+  assert.ok(titles.includes('Direct-to-Founder Access'));
+
+  assert.equal(filterTrustStandards(AGENCY_TRUST_STANDARDS, 'all').length, 6);
+  assert.equal(filterTrustStandards(AGENCY_TRUST_STANDARDS, 'ownership').length, 2);
+  assert.equal(filterTrustStandards(AGENCY_TRUST_STANDARDS, 'engineering').length, 2);
+  assert.equal(filterTrustStandards(AGENCY_TRUST_STANDARDS, 'collaboration').length, 2);
+
+  assert.equal(getTrustStandard(AGENCY_TRUST_STANDARDS, 'founder-access').index, '03');
+  assert.equal(getTrustStandard(AGENCY_TRUST_STANDARDS, 'missing-id').id, 'code-ownership');
+
+  const forbiddenVisiblePattern = /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
+  for (let i = 0; i < AGENCY_TRUST_STANDARDS.length; i += 1) {
+    const std = AGENCY_TRUST_STANDARDS[i];
+    assert.equal(std.index, `0${i + 1}`);
+    assert.ok(std.commitments.length >= 3);
+    const fullCopy = `${std.title} ${std.summary} ${std.benchmark} ${std.deliveryNote} ${std.commitments.join(' ')}`;
+    assert.equal(forbiddenVisiblePattern.test(fullCopy), false);
+    assert.equal(/salman/i.test(fullCopy), false);
+  }
+});
+
+

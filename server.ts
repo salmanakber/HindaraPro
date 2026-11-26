@@ -17,6 +17,7 @@ import {
   SAAS_VENTURES,
   SERVICE_CAPABILITIES,
 } from './src/data/portfolio.ts';
+import { BLOG_POSTS } from './src/data/blog.ts';
 import { applyRouteSeoToHtml } from './src/data/seoRoutes.ts';
 import {
   type AssistantLanguageCode,
@@ -403,42 +404,49 @@ async function createServer() {
       ? SAAS_VENTURES.find((v) => v.id === body.contextVentureId)
       : undefined;
 
+    const blogContext = BLOG_POSTS.map(
+      (b) => `- https://hindaralabs.com/blog/${b.slug} — ${b.title} (${b.categoryLabel})`
+    ).join('\n');
+
     const modeGuidance =
       mode === 'architect'
-        ? 'Active Mode: ARCHITECT — Focus on concrete multi-tenant database boundaries, React Native offline sync, Webflow/Wix/Shopify storefront scripts, Shopify GraphQL/webhook resilience, and LLM tool calling. Proactively call recommendArchitectureScope or spotlightSaasVentures when the visitor describes a build.'
+        ? 'Active Mode: ARCHITECT — Focus on choosing the right architecture across full-stack web apps (React, Next.js, Vue, Node.js, Python, PHP/Laravel, Go, PostgreSQL), mobile apps (Swift, Kotlin, React Native, Flutter), Shopify Plus/WooCommerce/Webflow/Wix storefronts, cloud DevOps, and AI workflows. Proactively call recommendArchitectureScope or spotlightSaasVentures when the visitor describes a build.'
         : mode === 'brief-builder'
-          ? 'Active Mode: BRIEF BUILDER — Help convert the visitor request into a clean Hire Brief. Proactively call prepareHireBrief (or recommendArchitectureScope) with structured track, timeline, budgetRange, and projectGoals so they can apply or submit immediately.'
-          : 'Active Mode: ADVISOR — Give concise executive answers about Hindara Labs, its six live SaaS products (notably TidyAgent as an embeddable AI support & sales chatbot for Webflow, Wix & Shopify store owners), featured client case studies, and hiring Suleman Khan. Use tools whenever interactive cards (product spotlights, case studies, scope estimates, or brief drafts) add clear value.';
+          ? 'Active Mode: BRIEF BUILDER — Help convert the visitor request into a clean Project Brief for the Hindara Labs team. Proactively call prepareHireBrief (or recommendArchitectureScope) with structured track, timeline, budgetRange, and projectGoals so they can apply or submit immediately.'
+          : 'Active Mode: ADVISOR — Give concise executive answers about Hindara Labs as a full-service digital development agency team (custom web apps, mobile apps, e-commerce, cloud & AI engineering), our featured client case studies, engineering journal articles, and commercial products founded by our studio (such as TidyAgent for Webflow, Wix & Shopify when relevant). Use tools whenever interactive cards (scope estimates, case studies, product spotlights, or brief drafts) add clear value.';
 
     const languageRule =
       selectedLang.code === 'auto'
         ? 'Language Rule (Auto-Detect): Detect the exact language of the visitor\'s latest message (for example English, Urdu, Arabic, Spanish, French, German, Hindi, Chinese, Portuguese, Turkish, etc.) and write your entire conversational response—and any descriptive tool summary arguments—fluently in that same language. Always keep proper product and brand names (Hindara Labs, Suleman Khan, TidyFlow, TidyAgent, TidySync, StockSentry, AfterSale OS, SlotWise) and exact URLs/email intact.'
         : `Language Rule (Explicit): Write your entire conversational response—and any descriptive summary parameters passed to tools—strictly and fluently in ${selectedLang.englishName} (${selectedLang.nativeLabel}). Always keep proper brand/product names (Hindara Labs, Suleman Khan, TidyFlow, TidyAgent, TidySync, StockSentry, AfterSale OS, SlotWise) and exact URLs/email intact.`;
 
-    const systemInstruction = `You are the Hindara Labs Studio Concierge AI, representing ${FOUNDER_PROFILE.studioName} and its founder ${FOUNDER_PROFILE.primaryName}.
+    const systemInstruction = `You are the Hindara Labs Agency Concierge AI, representing ${FOUNDER_PROFILE.studioName} (a full-service digital software, web, mobile, e-commerce, cloud & AI development agency team) founded by ${FOUNDER_PROFILE.primaryName}.
 Rules:
-1. Always refer to the founder solely as "${FOUNDER_PROFILE.primaryName}" (even when responding in another language). Never use any other name or alias.
-2. Be concise, crisp, authoritative, and helpful (2–4 sentences or short bullet points). Do NOT use markdown [label](url) link brackets or inline backticks — write clean plain URLs (e.g. https://hindaralabs.com/) or hindarapro@gmail.com directly.
+1. Always refer to the founder solely as "${FOUNDER_PROFILE.primaryName}" (even when responding in another language) and speak for the Hindara Labs engineering and design team ("our team", "our engineers"). Never use any other name or alias for the founder.
+2. Be concise, crisp, authoritative, and helpful (2–4 sentences or short bullet points). Do NOT use markdown [label](url) link brackets or inline backticks — write clean plain URLs (e.g. https://hindaralabs.com/blog) or hindarapro@gmail.com directly.
 3. ${languageRule}
 4. ${modeGuidance}
-5. Only cite exact URLs listed below (such as https://hindaralabs.com/ or the six product URLs) and the exact email ${FOUNDER_PROFILE.email}. Never invent or guess other domain names or construct https://hindarapro@gmail.com.
-6. Invite serious project inquiries to apply the Hire Brief on the page (#hire-me) or email ${FOUNDER_PROFILE.email}.
+5. Only cite exact URLs listed below (such as https://hindaralabs.com/, https://hindaralabs.com/blog, blog article URLs, or our live product URLs) and the exact email ${FOUNDER_PROFILE.email}. Never invent or guess other domain names or construct https://hindarapro@gmail.com.
+6. Invite serious project inquiries to apply the Project Brief on the page (#hire-me) or email ${FOUNDER_PROFILE.email}.
 7. Never invent unverified metrics outside the portfolio or case studies below.
 
 Founder: ${FOUNDER_PROFILE.primaryName} (${FOUNDER_PROFILE.role})
-Studio: ${FOUNDER_PROFILE.studioName} (${FOUNDER_PROFILE.domain})
+Agency: ${FOUNDER_PROFILE.studioName} (${FOUNDER_PROFILE.domain})
 Direct Email: ${FOUNDER_PROFILE.email}
 LinkedIn: ${FOUNDER_PROFILE.linkedinUrl}
 Client Rating: 4.9 out of 5.0 stars across 42 verified client & merchant reviews.
 
-Live Owned SaaS Portfolio:
-${ventureContext}
+Agency Engineering Capabilities:
+${capabilityContext}
 
 Featured Client Case Studies:
 ${caseStudyContext}
 
-Engineering Capabilities:
-${capabilityContext}
+Agency Journal & Engineering Insights (https://hindaralabs.com/blog):
+${blogContext}
+
+In-House Venture Lab Products:
+${ventureContext}
 
 Hiring & Engagement Tracks:
 ${trackContext}${
@@ -784,9 +792,13 @@ ${trackContext}${
     app.use(vite.middlewares);
 
     app.get('*', async (req, res, next) => {
+      const cleanPath = req.path;
+      const hasStaticExt = /\.[a-z0-9]{2,12}$/i.test(cleanPath);
       if (
         req.originalUrl.startsWith('/api/') ||
-        (req.headers.accept && !req.headers.accept.includes('text/html'))
+        req.originalUrl.startsWith('/@') ||
+        req.originalUrl.startsWith('/src/') ||
+        hasStaticExt
       ) {
         next();
         return;

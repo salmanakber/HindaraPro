@@ -45,10 +45,10 @@ const INITIAL_INPUT: HireBriefInput = {
 };
 
 const SURFACE_OPTIONS: { id: BuildSurface; label: string }[] = [
-  { id: 'web-saas', label: 'Web SaaS Platform' },
-  { id: 'mobile-app', label: 'iOS & Android (React Native)' },
-  { id: 'shopify-app', label: 'Shopify App / Store Sync' },
-  { id: 'ai-agent', label: 'Webflow / Wix / Shopify AI Chatbot' },
+  { id: 'web-saas', label: 'Web App / SaaS Platform' },
+  { id: 'mobile-app', label: 'iOS & Android Mobile App' },
+  { id: 'shopify-app', label: 'Shopify / E-Commerce Build' },
+  { id: 'ai-agent', label: 'AI Chatbot / Automation' },
 ];
 
 const STAGE_OPTIONS: { id: ProjectStage; label: string }[] = [
@@ -57,30 +57,74 @@ const STAGE_OPTIONS: { id: ProjectStage; label: string }[] = [
   { id: 'scale-existing', label: 'Scale Existing Product' },
 ];
 
-const DELIVERY_BLUEPRINT = [
-  {
-    step: '01',
-    title: 'Architecture & Schema',
-    detail: 'Database modeling, multi-tenant boundaries, and written technical milestone plan.',
-  },
-  {
-    step: '02',
-    title: 'Core Product & Auth',
-    detail: 'Weekly working deployments covering auth, billing, roles, and primary dashboards.',
-  },
-  {
-    step: '03',
-    title: 'Mobile, Shopify & AI',
-    detail: 'React Native companions, Shopify webhooks, Webflow/Wix AI bots, and QuickBooks sync.',
-  },
-  {
-    step: '04',
-    title: 'Launch & Clean Ownership',
-    detail: 'Production rollout, telemetry, clean repository handover, and post-launch support.',
-  },
-];
+export function CapabilitiesSection({
+  onNavigate,
+}: {
+  onNavigate?: (path: string, hash?: string) => void;
+}) {
+  return (
+    <section
+      id="capabilities"
+      className="scroll-mt-20 border-b border-[#e6e2da] bg-white py-16 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
+              Digital Agency Services
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
+              Full-spectrum software engineering, commerce, mobile, cloud, and AI.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#524e4a]">
+              From custom web platforms and scalable backend APIs to Shopify Plus stores, native
+              and cross-platform mobile apps, and UI/UX design—delivered end-to-end by our team.
+            </p>
+          </div>
+          {onNavigate && (
+            <a
+              href="/services"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/services');
+              }}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#d6d0c4] bg-[#faf9f6] px-4 py-2 text-xs font-semibold text-[#111015] whitespace-nowrap shrink-0 transition-colors hover:border-[#111015]"
+            >
+              Full Services &amp; Rates Guide
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+        </div>
 
-export function HireMeSection({ externalBriefDraft, onNavigate }: HireMeSectionProps) {
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {SERVICE_CAPABILITIES.map((cap) => (
+            <div
+              key={cap.index}
+              className="flex flex-col justify-between rounded-2xl border border-[#e0dbd0] bg-[#faf9f6] p-6"
+            >
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#111015]">
+                  <span className="mr-2 font-mono text-sm text-[#5b21b6] tabular-nums">
+                    {cap.index}.
+                  </span>
+                  {cap.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#524e4a]">
+                  {cap.description}
+                </p>
+              </div>
+              <p className="mt-5 border-t border-[#e6e2da] pt-3.5 font-mono text-xs text-[#6d6861]">
+                {cap.stack}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HireBriefSection({ externalBriefDraft }: HireMeSectionProps) {
   const [formInput, setFormInput] = useState<HireBriefInput>(INITIAL_INPUT);
   const [selectedSurfaces, setSelectedSurfaces] = useState<BuildSurface[]>(['web-saas']);
   const [projectStage, setProjectStage] = useState<ProjectStage>('idea-mvp');
@@ -212,119 +256,30 @@ export function HireMeSection({ externalBriefDraft, onNavigate }: HireMeSectionP
   };
 
   return (
-    <>
-      {/* Engineering Capabilities Section */}
-      <section
-        id="capabilities"
-        className="scroll-mt-20 border-b border-[#e6e2da] bg-[#f4f1ea] py-16 sm:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-                Engineering Services
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
-                The exact stack powering six Hindara Labs products—available for your build.
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#524e4a]">
-                Work directly with the founder who architected TidyFlow, TidyAgent, TidySync,
-                StockSentry, AfterSale OS, and SlotWise.
-              </p>
-            </div>
-            {onNavigate && (
-              <a
-                href="/services"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/services');
-                }}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#d6d0c4] bg-white px-4 py-2 text-xs font-semibold text-[#111015] whitespace-nowrap shrink-0 transition-colors hover:border-[#111015]"
-              >
-                Full Services &amp; Rates Guide
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {SERVICE_CAPABILITIES.map((cap) => (
-              <div
-                key={cap.index}
-                className="flex flex-col justify-between rounded-2xl border border-[#e0dbd0] bg-white p-6 sm:p-7"
-              >
-                <div>
-                  <h3 className="font-display text-lg font-bold text-[#111015]">
-                    <span className="mr-2 font-mono text-sm text-[#5b21b6] tabular-nums">
-                      {cap.index}.
-                    </span>
-                    {cap.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#524e4a]">
-                    {cap.description}
-                  </p>
-                </div>
-                <p className="mt-5 border-t border-[#efece5] pt-3.5 font-mono text-xs text-[#6d6861]">
-                  {cap.stack}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* 4-Phase Studio Delivery Blueprint */}
-          <div className="mt-10 rounded-2xl border border-[#e0dbd0] bg-white p-6 sm:p-8">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-              <h3 className="font-display text-lg font-bold text-[#111015]">
-                How Hindara Labs ships from blueprint to production
-              </h3>
-              <p className="font-mono text-xs text-[#524e4a]">
-                Weekly demos · Direct founder access
-              </p>
-            </div>
-            <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#efece5] pt-6 sm:grid-cols-2 lg:grid-cols-4">
-              {DELIVERY_BLUEPRINT.map((phase) => (
-                <div key={phase.step}>
-                  <p className="font-mono text-xs font-semibold text-[#5b21b6] tabular-nums">
-                    Phase {phase.step}
-                  </p>
-                  <h4 className="mt-1.5 font-display text-sm font-bold text-[#111015]">
-                    {phase.title}
-                  </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#524e4a]">
-                    {phase.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+    <section
+      id="hire-me"
+      className="scroll-mt-20 border-b border-[#26252c] bg-[#141418] py-16 text-white sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-3xl">
+          <p className="font-mono text-xs font-medium tracking-widest text-neutral-400 uppercase">
+            Start a Project · Hindara Labs Digital Agency
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Ready to build and launch your next website, store, or software product?
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-neutral-300">
+            Choose an engagement track below and send your project details. Every brief goes
+            directly to {FOUNDER_PROFILE.primaryName} and the Hindara Labs engineering team at{' '}
+            <a
+              href={`mailto:${FOUNDER_PROFILE.email}`}
+              className="font-semibold text-white underline decoration-violet-400 underline-offset-4 hover:text-violet-200"
+            >
+              {FOUNDER_PROFILE.email}
+            </a>
+            .
+          </p>
         </div>
-      </section>
-
-      {/* Strong SEO Hire Me Section */}
-      <section
-        id="hire-me"
-        className="scroll-mt-20 border-b border-[#26252c] bg-[#141418] py-16 text-white sm:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-3xl">
-            <p className="font-mono text-xs font-medium tracking-widest text-neutral-400 uppercase">
-              Hire {FOUNDER_PROFILE.primaryName} · Direct Studio Channel
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Hire a multi-SaaS founder to architect and ship your next product.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-neutral-300">
-              Select an engagement model below and submit your project brief. Inquiries are
-              delivered straight to {FOUNDER_PROFILE.primaryName} at{' '}
-              <a
-                href={`mailto:${FOUNDER_PROFILE.email}`}
-                className="font-semibold text-white underline decoration-violet-400 underline-offset-4 hover:text-violet-200"
-              >
-                {FOUNDER_PROFILE.email}
-              </a>
-              .
-            </p>
-          </div>
 
           {/* Interactive Project Scope Configurator */}
           <div
@@ -773,6 +728,14 @@ export function HireMeSection({ externalBriefDraft, onNavigate }: HireMeSectionP
           </div>
         </div>
       </section>
+  );
+}
+
+export function HireMeSection({ externalBriefDraft, onNavigate }: HireMeSectionProps) {
+  return (
+    <>
+      <CapabilitiesSection onNavigate={onNavigate} />
+      <HireBriefSection externalBriefDraft={externalBriefDraft} />
     </>
   );
 }

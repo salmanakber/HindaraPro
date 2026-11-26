@@ -25,14 +25,14 @@ export function StudioCraftSection({ onNavigate }: StudioCraftSectionProps) {
               How Hindara Labs Builds
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Principal software craft, backed by six businesses we operate ourselves.
+              Built by a dedicated agency team shipping across every modern stack.
             </h2>
           </div>
           <div className="lg:col-span-5">
             <p className="text-sm leading-relaxed text-neutral-300 sm:text-base">
-              Most software agencies only write code for slide decks. {FOUNDER_PROFILE.primaryName}{' '}
-              maintains live production databases, App Store apps, and customer webhooks daily across
-              Hindara Labs—meaning your build inherits real operational discipline from day one.
+              From custom web platforms and scalable cloud APIs to mobile apps and high-converting
+              storefronts, our engineers and product designers collaborate closely with clients every
+              week—grounded in real experience maintaining live production software.
             </p>
           </div>
         </div>
@@ -51,10 +51,10 @@ export function StudioCraftSection({ onNavigate }: StudioCraftSectionProps) {
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2c2b34] bg-[#19191f] px-5 py-3 text-xs text-neutral-300">
                   <span className="font-medium text-white">
-                    Direct Architecture &amp; Production Systems
+                    Cross-Functional Engineering &amp; Product Craft
                   </span>
                   <span className="font-mono text-[11px] text-neutral-400">
-                    TypeScript · React Native · PostgreSQL · Shopify GraphQL
+                    Web Platforms · Mobile Apps · E-Commerce · Cloud &amp; AI
                   </span>
                 </div>
               </div>
@@ -92,10 +92,10 @@ export function StudioCraftSection({ onNavigate }: StudioCraftSectionProps) {
           <div className="flex flex-col gap-3 border-b border-[#2a2932] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
-                Direct Founder Studio vs. Traditional Dev Agency
+                Hindara Labs Team vs. Traditional Dev Shops
               </h3>
               <p className="mt-1 text-xs text-neutral-400">
-                Why founders and e-commerce operators work directly with {FOUNDER_PROFILE.studioName}.
+                Why startups and growing brands build directly with {FOUNDER_PROFILE.studioName}.
               </p>
             </div>
             <a

@@ -3,9 +3,12 @@ import {
   ENGAGEMENT_TRACKS,
   FOUNDER_PROFILE,
   SAAS_VENTURES,
+  type AgencyTrustCategory,
+  type AgencyTrustStandard,
   type ClientCaseStudy,
   type ClientProjectCategory,
   type EngagementTrack,
+  type MethodologyPhase,
   type SaaSVenture,
   type VentureCategory,
 } from '../data/portfolio.ts';
@@ -88,6 +91,39 @@ export function filterClientProjects(
 ): ClientCaseStudy[] {
   if (category === 'all') return projects;
   return projects.filter((project) => project.category === category);
+}
+
+export function getMethodologyPhase(
+  phases: MethodologyPhase[],
+  phaseId: string
+): MethodologyPhase {
+  return phases.find((phase) => phase.id === phaseId) ?? phases[0];
+}
+
+export function getAdjacentMethodologyPhaseId(
+  phases: MethodologyPhase[],
+  currentPhaseId: string,
+  direction: 'prev' | 'next'
+): string | null {
+  const index = phases.findIndex((phase) => phase.id === currentPhaseId);
+  if (index === -1) return phases[0]?.id ?? null;
+  const targetIndex = direction === 'prev' ? index - 1 : index + 1;
+  return phases[targetIndex]?.id ?? null;
+}
+
+export function filterTrustStandards(
+  standards: AgencyTrustStandard[],
+  category: AgencyTrustCategory
+): AgencyTrustStandard[] {
+  if (category === 'all') return standards;
+  return standards.filter((item) => item.category === category);
+}
+
+export function getTrustStandard(
+  standards: AgencyTrustStandard[],
+  standardId: string
+): AgencyTrustStandard {
+  return standards.find((item) => item.id === standardId) ?? standards[0];
 }
 
 export function validateHireBrief(input: HireBriefInput): HireBriefValidationResult {
@@ -189,10 +225,10 @@ export interface ScopeRecommendation {
 }
 
 const SURFACE_LABELS: Record<BuildSurface, string> = {
-  'web-saas': 'Multi-Tenant Web SaaS',
-  'mobile-app': 'React Native iOS & Android App',
-  'shopify-app': 'Shopify Embedded App & Store Sync',
-  'ai-agent': 'Webflow/Wix/Shopify AI Chatbot & Automation',
+  'web-saas': 'Custom Web App / SaaS',
+  'mobile-app': 'iOS & Android Mobile App',
+  'shopify-app': 'Shopify / E-Commerce System',
+  'ai-agent': 'AI Chatbot & Workflow Automation',
 };
 
 export function recommendEngagementScope(
@@ -205,12 +241,12 @@ export function recommendEngagementScope(
   if (stage === 'scale-existing') {
     return {
       trackId: 'fractional-cto',
-      trackTitle: 'Fractional CTO & Lead Architect',
+      trackTitle: 'Dedicated Engineering Squad & Retainer',
       estimatedWeeks: 'Ongoing Weekly Sprints',
       suggestedTimeline: 'immediate',
       suggestedBudgetRange: 'retainer',
-      architectureFocus: `Hands-on architecture audit, performance refactoring, and delivery acceleration for ${surfaceText}.`,
-      prefillGoalsText: `Looking for Fractional CTO & senior engineering leadership on an existing ${surfaceText} product. Key priorities: stabilizing architecture, shipping core roadmap milestones, and improving reliability.`,
+      architectureFocus: `Dedicated full-stack engineering, performance refactoring, and delivery acceleration for ${surfaceText}.`,
+      prefillGoalsText: `Looking for a dedicated Hindara Labs engineering squad on an existing ${surfaceText} product. Key priorities: stabilizing architecture, shipping core roadmap milestones, and improving reliability.`,
     };
   }
 
@@ -221,7 +257,7 @@ export function recommendEngagementScope(
   if (isPureMobileOrShopify && activeSurfaces.length <= 2) {
     return {
       trackId: 'mobile-shopify',
-      trackTitle: 'React Native, Shopify & AI Build',
+      trackTitle: 'Mobile, E-Commerce & AI Build',
       estimatedWeeks: '3–6 Weeks Fixed Scope',
       suggestedTimeline: 'next-month',
       suggestedBudgetRange: '5k-15k',
@@ -543,23 +579,23 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Auto-Detect (Any Language)',
     englishName: 'Auto-Detect',
     isRtl: false,
-    welcomeMessage: `Welcome to Hindara Labs. Ask in any language about our six live SaaS products (including TidyAgent for Webflow, Wix & Shopify), explore featured client case studies, or draft a project brief with ${FOUNDER_PROFILE.primaryName}.`,
-    inputPlaceholder: 'Ask in any language (English, اردو, العربية, Español...)',
+    welcomeMessage: `Welcome to Hindara Labs. Ask our team in any language about custom web, mobile, e-commerce, cloud, or AI software development, inspect featured client case studies, or draft a project brief.`,
+    inputPlaceholder: 'Ask in any language (English, Español, Français, Deutsch...)',
   },
   {
     code: 'en',
     nativeLabel: 'English',
     englishName: 'English',
     isRtl: false,
-    welcomeMessage: `Welcome to Hindara Labs. Ask about our six live SaaS products, TidyAgent AI chatbot for Webflow/Wix/Shopify, featured client builds, or draft a project brief directly with ${FOUNDER_PROFILE.primaryName}.`,
-    inputPlaceholder: 'Ask about our SaaS apps, case studies, or hiring...',
+    welcomeMessage: `Welcome to Hindara Labs. Ask about custom web & SaaS engineering, mobile apps (iOS, Android, React Native, Flutter), Shopify Plus & e-commerce builds, AI systems, or draft a project brief for our team.`,
+    inputPlaceholder: 'Ask about web, mobile, Shopify, AI services, or hiring our team...',
   },
   {
     code: 'ur',
     nativeLabel: 'اردو (Urdu)',
     englishName: 'Urdu',
     isRtl: true,
-    welcomeMessage: `ہندارا لیبز (Hindara Labs) میں خوش آمدید۔ آپ ہمارے 6 لائیو SaaS پلیٹ فارمز، Webflow/Wix/Shopify کے لیے TidyAgent چیٹ بوٹ، یا بانی ${FOUNDER_PROFILE.primaryName} کی خدمات حاصل کرنے کے بارے میں اردو میں بات کر سکتے ہیں۔`,
+    welcomeMessage: `ہندارا لیبز (Hindara Labs) میں خوش آمدید۔ آپ ہماری ٹیم سے ویب، موبائل ایپس، Shopify Plus، کلاؤڈ اور AI سافٹ ویئر ڈویلپمنٹ، کلائنٹ کیس اسٹڈیز، یا نیا پروجیکٹ بریف تیار کرنے کے بارے میں اردو میں بات کر سکتے ہیں۔`,
     inputPlaceholder: 'اردو میں اپنا سوال یا پروجیکٹ کی تفصیل لکھیں...',
   },
   {
@@ -567,7 +603,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'العربية (Arabic)',
     englishName: 'Arabic',
     isRtl: true,
-    welcomeMessage: `مرحبًا بكم في Hindara Labs. اسأل باللغة العربية عن منتجاتنا الستة (SaaS)، روبوت TidyAgent لمتاجر Webflow و Wix و Shopify، أو التواصل مباشرة مع المؤسس ${FOUNDER_PROFILE.primaryName}.`,
+    welcomeMessage: `مرحبًا بكم في Hindara Labs. اسأل فريقنا باللغة العربية عن تطوير مواقع الويب وتطبيقات الجوال ومتاجر Shopify والذكاء الاصطناعي، أو قم بإعداد ملخص مشروعك الآن.`,
     inputPlaceholder: 'اكتب سؤالك أو تفاصيل مشروعك بالعربية...',
   },
   {
@@ -575,7 +611,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Español',
     englishName: 'Spanish',
     isRtl: false,
-    welcomeMessage: `Bienvenido a Hindara Labs. Pregunta en español sobre nuestros seis productos SaaS, el chatbot TidyAgent para Webflow, Wix y Shopify, o prepara un brief directamente con ${FOUNDER_PROFILE.primaryName}.`,
+    welcomeMessage: `Bienvenido a Hindara Labs. Pregunta a nuestro equipo en español sobre desarrollo web, apps móviles, tiendas Shopify y Webflow, soluciones de IA o prepara un brief para tu proyecto.`,
     inputPlaceholder: 'Escribe tu consulta en español...',
   },
   {
@@ -583,7 +619,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Français',
     englishName: 'French',
     isRtl: false,
-    welcomeMessage: `Bienvenue chez Hindara Labs. Posez vos questions en français sur nos six solutions SaaS, TidyAgent pour Webflow, Wix et Shopify, ou préparez un brief directement avec ${FOUNDER_PROFILE.primaryName}.`,
+    welcomeMessage: `Bienvenue chez Hindara Labs. Posez vos questions en français à notre équipe sur le développement web, mobile, Shopify Plus, l'IA ou préparez un cahier des charges pour votre produit.`,
     inputPlaceholder: 'Posez votre question en français...',
   },
   {
@@ -591,7 +627,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Deutsch',
     englishName: 'German',
     isRtl: false,
-    welcomeMessage: `Willkommen bei Hindara Labs. Fragen Sie auf Deutsch nach unseren sechs aktiven SaaS-Produkten, TidyAgent für Webflow, Wix & Shopify oder einer Zusammenarbeit mit ${FOUNDER_PROFILE.primaryName}.`,
+    welcomeMessage: `Willkommen bei Hindara Labs. Fragen Sie unser Team auf Deutsch nach individueller Web-, Mobile-, Shopify- und KI-Entwicklung oder erstellen Sie direkt ein Projekt-Briefing.`,
     inputPlaceholder: 'Stellen Sie Ihre Frage auf Deutsch...',
   },
   {
@@ -599,7 +635,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'हिन्दी (Hindi)',
     englishName: 'Hindi',
     isRtl: false,
-    welcomeMessage: `Hindara Labs में आपका स्वागत है। हमारे छह लाइव SaaS उत्पादों, Webflow/Wix/Shopify के लिए TidyAgent चैटबॉट, या संस्थापक ${FOUNDER_PROFILE.primaryName} को हायर करने के बारे में हिन्दी में पूछें।`,
+    welcomeMessage: `Hindara Labs में आपका स्वागत है। हमारी टीम से कस्टम वेब, मोबाइल ऐप्स, Shopify ई-कॉमर्स, क्लाउड और AI सॉफ्टवेयर डेवलपमेंट या नए प्रोजेक्ट ब्रीफ के बारे में हिन्दी में पूछें।`,
     inputPlaceholder: 'हिन्दी में अपना प्रश्न या प्रोजेक्ट विवरण लिखें...',
   },
   {
@@ -607,7 +643,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: '中文 (Chinese)',
     englishName: 'Chinese',
     isRtl: false,
-    welcomeMessage: `欢迎来到 Hindara Labs。您可以用中文咨询我们的六款 SaaS 产品、适用于 Webflow/Wix/Shopify 的 TidyAgent 聊天机器人，或直接向创始人 ${FOUNDER_PROFILE.primaryName} 发起合作。`,
+    welcomeMessage: `欢迎来到 Hindara Labs。您可以用中文向我们的团队咨询定制 Web 与 SaaS 开发、移动端应用、Shopify Plus 电商方案、AI 系统集成或项目合作需求。`,
     inputPlaceholder: '请用中文输入您的项目需求或问题...',
   },
 ];
@@ -617,135 +653,135 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
 > = {
   ur: {
     advisor: [
+      'Hindara Labs کی ٹیم کن ٹیکنالوجیز میں ویب اور موبائل ایپس بناتی ہے؟',
       'Webflow، Wix یا Shopify اسٹور پر TidyAgent کیسے کام کرتا ہے؟',
-      'Shopify اسٹور کے لیے Hindara Labs کی کون سی ایپس بہترین ہیں؟',
-      'Suleman Khan کو نئے SaaS یا کلائنٹ پروجیکٹ کے لیے کیسے ہائر کریں؟',
+      'نئے سافٹ ویئر یا ای کامرس پروجیکٹ کے لیے Hindara Labs کی ٹیم کو کیسے ہائر کریں؟',
     ],
     architect: [
-      'اگلے ماہ لانچ کے لیے Shopify وارنٹی ایپ اور React Native ایپ کا اسکوپ بتائیں',
-      'TidyFlow ویب، iOS اور Android پر کیسے کام کرتا ہے؟',
+      'اگلے ماہ لانچ کے لیے Shopify وارنٹی ایپ اور موبائل ایپ کا اسکوپ بتائیں',
+      'کستم B2B ویب پلیٹ فارم اور Python/Node.js بیک اینڈ کا تخمینہ لگائیں',
       'StockSentry اور AfterSale OS کا موازنہ کریں',
     ],
     'brief-builder': [
-      '0→1 SaaS MVP کے لیے ہائرنگ بریف تیار کریں',
-      'React Native اور Shopify انٹیگریشن کے لیے بریف بنائیں',
-      'Fractional CTO کے لیے پروجیکٹ بریف تیار کریں',
+      'نئے ویب یا موبائل پروجیکٹ کے لیے ہائرنگ بریف تیار کریں',
+      'کسٹم Shopify اور موبائل انٹیگریشن کے لیے بریف بنائیں',
+      'ڈیڈیکیٹڈ انجینئرنگ ٹیم کے لیے پروجیکٹ بریف تیار کریں',
     ],
   },
   ar: {
     advisor: [
+      'ما هي التقنيات التي يستخدمها فريق Hindara Labs في تطوير الويب والجوال؟',
       'كيف يعمل TidyAgent على مواقع Webflow و Wix و Shopify؟',
-      'أي تطبيقات Hindara Labs تناسب متاجر Shopify؟',
-      'كيف يمكنني توظيف Suleman Khan لبناء منصة SaaS؟',
+      'كيف يمكنني التعاقد مع فريق Hindara Labs لتطوير منصة رقمية؟',
     ],
     architect: [
-      'قدّر نطاق بناء تطبيق ضمان Shopify مع تطبيق جوال React Native',
+      'قدّر نطاق بناء بوابة ضمان Shopify مع تطبيق جوال متكامل',
       'قارن بين بنية StockSentry و AfterSale OS',
-      'كيف تم تصميم TidyFlow على الويب و iOS و Android؟',
+      'صمم خطة تقنية لمنصة SaaS متعددة المستخدمين مع أتمتة الذكاء الاصطناعي',
     ],
     'brief-builder': [
-      'جهز ملخص مشروع (Hire Brief) لإطلاق منصة SaaS خلال شهر',
-      'أعد مسودة مشروع لتكامل Shopify و React Native',
-      'جهز طلب استشارة Fractional CTO لتطوير منتجنا',
+      'جهز ملخص مشروع لإطلاق منصة ويب أو تطبيق جوال خلال شهر',
+      'أعد مسودة مشروع لتكامل Shopify وتطبيق جوال',
+      'جهز طلب التعاقد مع فريق تطوير متكامل لمشروعنا',
     ],
   },
   es: {
     advisor: [
+      '¿Qué tecnologías web, móviles y backend domina el equipo de Hindara Labs?',
       '¿Cómo funciona TidyAgent en tiendas Webflow, Wix y Shopify?',
-      '¿Qué producto de Hindara Labs encaja mejor con una tienda Shopify?',
-      '¿Cómo puedo contratar a Suleman Khan para un SaaS MVP?',
+      '¿Cómo puedo contratar al equipo de Hindara Labs para un nuevo producto?',
     ],
     architect: [
-      'Calcula el alcance de una app Shopify de garantías y app móvil React Native',
+      'Calcula el alcance de un portal Shopify con app móvil iOS y Android',
       'Compara la arquitectura de StockSentry frente a AfterSale OS',
-      '¿Cómo funciona TidyFlow en Web, iOS y Android?',
+      'Estima una plataforma web con Python, Node.js y automatización IA',
     ],
     'brief-builder': [
-      'Prepara un Hire Brief para lanzar un SaaS MVP el próximo mes',
-      'Redacta un brief para app React Native y Shopify ($5k–$15k)',
-      'Configura una consulta de Fractional CTO para escalar nuestro SaaS',
+      'Prepara un Hire Brief para lanzar un producto digital el próximo mes',
+      'Redacta un brief para plataforma e-commerce y app móvil ($5k–$15k)',
+      'Configura una consulta para un equipo de ingeniería dedicado',
     ],
   },
   fr: {
     advisor: [
+      'Quelles technologies web, mobiles et cloud maîtrise Hindara Labs ?',
       'Comment TidyAgent fonctionne sur Webflow, Wix et Shopify ?',
-      'Quel SaaS de Hindara Labs convient à une boutique Shopify ?',
-      'Comment engager Suleman Khan pour un SaaS MVP ?',
+      'Comment collaborer avec l’équipe Hindara Labs pour un projet digital ?',
     ],
     architect: [
-      'Estimez une application Shopify avec compagnon mobile React Native',
+      'Estimez une plateforme Shopify avec application mobile iOS & Android',
       'Comparez StockSentry et AfterSale OS',
     ],
     'brief-builder': [
-      'Préparez un brief pour un SaaS MVP le mois prochain',
-      'Rédigez un brief Fractional CTO',
+      'Préparez un brief pour lancer notre produit web ou mobile le mois prochain',
+      'Rédigez un brief pour une équipe d’ingénierie dédiée',
     ],
   },
   de: {
     advisor: [
+      'Welche Web-, Mobile- und Backend-Stacks entwickelt das Hindara Labs Team?',
       'Wie funktioniert TidyAgent für Webflow-, Wix- & Shopify-Stores?',
-      'Welches SaaS von Hindara Labs passt zu einem Shopify-Shop?',
-      'Wie kann ich Suleman Khan für ein SaaS-MVP beauftragen?',
+      'Wie kann ich das Hindara Labs Team für ein Softwareprojekt beauftragen?',
     ],
     architect: [
-      'Umfang für eine Shopify-Garantie-App mit React Native App schätzen',
+      'Umfang für eine Shopify-Plattform mit iOS/Android-App schätzen',
       'Vergleiche StockSentry und AfterSale OS',
     ],
     'brief-builder': [
-      'Erstelle ein Hire Brief für einen 0→1 SaaS-Launch nächsten Monat',
-      'Fractional-CTO-Anfrage vorbereiten',
+      'Erstelle ein Projekt-Briefing für einen Produkt-Launch nächsten Monat',
+      'Anfrage für ein dediziertes Entwicklerteam vorbereiten',
     ],
   },
   hi: {
     advisor: [
+      'Hindara Labs की टीम वेब, मोबाइल और क्लाउड डेवलपमेंट में किन टेक स्टैक पर काम करती है?',
       'Webflow, Wix और Shopify स्टोर के लिए TidyAgent चैटबॉट कैसे काम करता है?',
-      'Shopify स्टोर के लिए Hindara Labs का कौन सा SaaS सबसे सही है?',
-      'Suleman Khan को SaaS MVP के लिए कैसे हायर करें?',
+      'नए सॉफ्टवेयर प्रोजेक्ट के लिए Hindara Labs टीम को कैसे हायर करें?',
     ],
     architect: [
-      'Shopify वारंटी ऐप और React Native मोबाइल ऐप का स्कोप अनुमान बताएं',
+      'Shopify वारंटी पोर्टल और मोबाइल ऐप का स्कोप अनुमान बताएं',
       'StockSentry और AfterSale OS की तुलना करें',
     ],
     'brief-builder': [
-      'अगले महीने लॉन्च के लिए SaaS MVP का Hire Brief तैयार करें',
-      'React Native और Shopify ऐप के लिए ब्रीफ बनाएं',
+      'अगले महीने लॉन्च के लिए नए डिजिटल प्रोडक्ट का Hire Brief तैयार करें',
+      'कस्टम वेब और ई-कॉमर्स प्रोजेक्ट के लिए ब्रीफ बनाएं',
     ],
   },
   zh: {
     advisor: [
+      'Hindara Labs 团队支持哪些 Web、移动端与后端开发技术栈？',
       'TidyAgent 如何嵌入 Webflow、Wix 和 Shopify 商店网站？',
-      'Hindara Labs 的哪款 SaaS 最适合 Shopify 品牌？',
-      '如何聘请 Suleman Khan 开发 SaaS MVP？',
+      '如何聘请 Hindara Labs 团队开发定制软件或电商平台？',
     ],
     architect: [
-      '评估一个 Shopify 保修门户与 React Native 移动端的开发范围',
+      '评估一个 Shopify 售后门户与 iOS/Android 移动端的开发范围',
       '对比 StockSentry 与 AfterSale OS 的架构设计',
     ],
     'brief-builder': [
-      '起草一份下个月上线的 0→1 SaaS MVP 合作需求书',
-      '准备一份 Fractional CTO 技术顾问合作简报',
+      '起草一份下个月上线的 0→1 产品开发合作需求书',
+      '准备一份专属工程团队的长期合作简报',
     ],
   },
 };
 
 const ENGLISH_STARTER_PROMPTS: Record<AssistantMode, string[]> = {
   advisor: [
+    'What web, mobile, e-commerce, and backend stacks does Hindara Labs build with?',
     'How does TidyAgent AI chatbot work on Webflow, Wix & Shopify?',
-    'Which Hindara Labs SaaS fits a Shopify brand?',
     'Show featured client portfolio case studies & results',
-    'How can I hire the Hindara Labs team for a SaaS MVP?',
+    'How can we hire the Hindara Labs team for a new software product?',
   ],
   architect: [
-    'Scope a Shopify warranty app and React Native mobile companion',
-    'How is TidyFlow architected across Web, iOS & Android?',
-    'Estimate a 0→1 multi-tenant B2B SaaS with AI automation',
+    'Scope a custom Shopify Plus portal paired with an iOS & Android mobile app',
+    'Recommend an architecture for a Python / Node.js web platform with AI automation',
+    'Estimate a 0→1 multi-tenant SaaS or marketplace product launch',
     'Compare StockSentry vs AfterSale OS architecture',
   ],
   'brief-builder': [
-    'Prepare a Hire Brief for a 0→1 SaaS MVP launching next month',
-    'Draft a React Native & Shopify integration brief ($5k–$15k)',
-    'Set up a Fractional CTO inquiry for scaling our SaaS',
-    'I want to send an inquiry to Suleman Khan now',
+    'Prepare a Project Brief for a 0→1 web or mobile product launching next month',
+    'Draft a mobile app & Shopify Plus integration brief ($5k–$15k)',
+    'Set up an inquiry for a dedicated engineering squad retainer',
+    'I want to send a project brief to the Hindara Labs team now',
   ],
 };
 
@@ -765,12 +801,7 @@ export function getLocalizedStarterPrompts(
   mode: AssistantMode
 ): string[] {
   if (language === 'auto') {
-    return [
-      'How does TidyAgent work on Webflow, Wix & Shopify sites?',
-      'Explícame qué hacen TidyFlow y TidyAgent en español',
-      'اردو میں بتائیں کہ Suleman Khan کو کیسے ہائر کریں؟',
-      'Show featured client portfolio builds & outcomes',
-    ];
+    return ENGLISH_STARTER_PROMPTS[mode];
   }
   return (
     STARTER_PROMPTS_BY_LANG_AND_MODE[language]?.[mode] ?? ENGLISH_STARTER_PROMPTS[mode]

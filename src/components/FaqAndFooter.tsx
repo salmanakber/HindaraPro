@@ -23,8 +23,8 @@ export function FaqSection() {
               <span className="font-editorial text-[#5b21b6]">working together.</span>
             </h2>
             <p className="mt-3 text-base text-[#524e4a]">
-              Clarity on product ownership, TidyAgent platforms, working directly with{' '}
-              {FOUNDER_PROFILE.primaryName}, and how client builds run.
+              Clear answers about our development services, TidyAgent integrations, and how the{' '}
+              {FOUNDER_PROFILE.studioName} team delivers client software.
             </p>
           </div>
 
@@ -83,7 +83,8 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
               Hindara Labs
             </p>
             <p className="mt-2 leading-relaxed">
-              Multi-SaaS venture studio owned and led by{' '}
+              Full-service web, mobile, e-commerce, cloud &amp; AI software development agency
+              founded by{' '}
               <strong className="font-semibold text-[#111015]">
                 {FOUNDER_PROFILE.primaryName}
               </strong>
@@ -93,7 +94,7 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
 
           <div>
             <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#111015]">
-              Owned SaaS Products
+              In-House Venture Lab
             </h3>
             <ul className="mt-3 space-y-2">
               {SAAS_VENTURES.map((v) => (
@@ -113,7 +114,7 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
 
           <div>
             <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#111015]">
-              Studio Pages
+              Agency Pages
             </h3>
             <ul className="mt-3 space-y-2">
               <li>
@@ -132,20 +133,6 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
               </li>
               <li>
                 <a
-                  href="/about"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/about');
-                  }}
-                  className={`hover:text-[#5b21b6] hover:underline ${
-                    currentPath === '/about' ? 'font-semibold text-[#5b21b6]' : ''
-                  }`}
-                >
-                  About {FOUNDER_PROFILE.primaryName}
-                </a>
-              </li>
-              <li>
-                <a
                   href="/services"
                   onClick={(e) => {
                     e.preventDefault();
@@ -155,7 +142,37 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
                     currentPath === '/services' ? 'font-semibold text-[#5b21b6]' : ''
                   }`}
                 >
-                  Engineering Services
+                  Agency Services &amp; Rates
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/blog"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/blog');
+                  }}
+                  className={`hover:text-[#5b21b6] hover:underline ${
+                    currentPath === '/blog' || currentPath.startsWith('/blog/')
+                      ? 'font-semibold text-[#5b21b6]'
+                      : ''
+                  }`}
+                >
+                  Agency Journal &amp; Insights
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/about');
+                  }}
+                  className={`hover:text-[#5b21b6] hover:underline ${
+                    currentPath === '/about' ? 'font-semibold text-[#5b21b6]' : ''
+                  }`}
+                >
+                  About Hindara Labs
                 </a>
               </li>
               <li>
@@ -179,7 +196,7 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
                   }}
                   className="font-semibold text-[#5b21b6] hover:underline"
                 >
-                  Hire Me — Start a Brief
+                  Start a Project Brief
                 </a>
               </li>
             </ul>

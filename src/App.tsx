@@ -11,7 +11,18 @@ import { StudioCraftSection } from './components/StudioCraftSection';
 import { ClientShowcaseSection } from './components/ClientShowcaseSection';
 import { FounderSection } from './components/FounderSection';
 import { ReviewsSection } from './components/ReviewsSection';
-import { HireMeSection, type ExternalBriefDraft } from './components/HireMeSection';
+import {
+  CapabilitiesSection,
+  HireBriefSection,
+  type ExternalBriefDraft,
+} from './components/HireMeSection';
+import { MethodologySection } from './components/MethodologySection';
+import { AgencyTrustSection } from './components/AgencyTrustSection';
+import {
+  BlogArchivePage,
+  BlogPostReaderPage,
+  InsightsPreviewSection,
+} from './components/BlogSectionAndPages';
 import { FaqSection, SiteFooter } from './components/FaqAndFooter';
 import { VentureModal } from './components/VentureModal';
 import { CaseStudyModal } from './components/CaseStudyModal';
@@ -22,9 +33,11 @@ import {
   ServicesHirePage,
 } from './components/StudioPages';
 import {
+  buildBlogIndexJsonLd,
+  buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
   normalizeRoute,
-  ROUTE_SEO,
+  resolveRouteSeo,
   type StudioRoute,
 } from './data/seoRoutes';
 import { StudioChatbot } from './components/StudioChatbot';
@@ -60,15 +73,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const meta = ROUTE_SEO[route];
+    const meta = resolveRouteSeo(route);
     document.title = meta.title;
     upsertMeta('meta[name="description"]', meta.description);
     upsertMeta('meta[name="keywords"]', meta.keywords);
+    upsertMeta('meta[property="og:type"]', meta.ogType);
     upsertMeta('meta[property="og:title"]', meta.title);
     upsertMeta('meta[property="og:description"]', meta.description);
     upsertMeta('meta[property="og:url"]', meta.canonicalUrl);
+    upsertMeta('meta[property="og:image"]', meta.ogImage);
+    upsertMeta('meta[property="og:image:alt"]', meta.ogImageAlt);
     upsertMeta('meta[name="twitter:title"]', meta.title);
     upsertMeta('meta[name="twitter:description"]', meta.description);
+    upsertMeta('meta[name="twitter:image"]', meta.ogImage);
 
     const canonicalEl = document.querySelector('link[rel="canonical"]');
     if (canonicalEl) {
@@ -83,6 +100,21 @@ export default function App() {
       document.head.appendChild(breadcrumbScript);
     }
     breadcrumbScript.textContent = buildBreadcrumbJsonLd(route);
+
+    const articleJsonLd =
+      route === '/blog' ? buildBlogIndexJsonLd() : buildBlogPostingJsonLd(route);
+    let articleScript = document.getElementById('route-article-ld');
+    if (articleJsonLd) {
+      if (!articleScript) {
+        articleScript = document.createElement('script');
+        articleScript.id = 'route-article-ld';
+        articleScript.setAttribute('type', 'application/ld+json');
+        document.head.appendChild(articleScript);
+      }
+      articleScript.textContent = articleJsonLd;
+    } else if (articleScript) {
+      articleScript.remove();
+    }
   }, [route]);
 
   const navigate = (path: string, hash?: string) => {
@@ -151,6 +183,10 @@ export default function App() {
     });
   };
 
+  const activeArticleSlug = route.startsWith('/blog/')
+    ? route.slice('/blog/'.length)
+    : null;
+
   return (
     <div className="min-h-screen bg-[#faf9f6] text-[#111015]">
       <Navbar currentPath={route} onNavigate={navigate} />
@@ -165,25 +201,41 @@ export default function App() {
           <AboutStudioPage onNavigate={navigate} />
         ) : route === '/services' ? (
           <ServicesHirePage onNavigate={navigate} />
+        ) : route === '/blog' ? (
+          <BlogArchivePage onNavigate={navigate} />
+        ) : activeArticleSlug ? (
+          <BlogPostReaderPage slug={activeArticleSlug} onNavigate={navigate} />
         ) : route === '/privacy' ? (
           <PrivacyPolicyPage onNavigate={navigate} />
         ) : route === '/terms' ? (
           <TermsOfServicePage onNavigate={navigate} />
         ) : (
           <>
-            <Hero onInspectVenture={handleInspectById} />
-            <PortfolioSection onSelectVenture={setSelectedVenture} />
-            <StudioCraftSection onNavigate={navigate} />
+            <Hero onNavigate={navigate} />
             <ClientShowcaseSection
               onInspectProject={setSelectedProject}
               onNavigate={navigate}
             />
+            <CapabilitiesSection onNavigate={navigate} />
+            <MethodologySection
+              onStartDiscovery={() =>
+                handleApplyBriefDraft({
+                  draft: {
+                    trackId: 'mvp-build',
+                    timeline: 'immediate',
+                  },
+                  surfaces: ['web-saas'],
+                  stage: 'idea-mvp',
+                })
+              }
+            />
+            <StudioCraftSection onNavigate={navigate} />
+            <InsightsPreviewSection onNavigate={navigate} />
+            <PortfolioSection onSelectVenture={setSelectedVenture} />
             <FounderSection onNavigate={navigate} />
             <ReviewsSection />
-            <HireMeSection
-              externalBriefDraft={externalBriefDraft}
-              onNavigate={navigate}
-            />
+            <AgencyTrustSection onStartBriefWithTrust={handleJumpToHire} />
+            <HireBriefSection externalBriefDraft={externalBriefDraft} />
             <FaqSection />
           </>
         )}

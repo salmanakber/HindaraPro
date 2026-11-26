@@ -39,8 +39,8 @@ export function ReviewsSection() {
               <strong className="font-semibold text-[#111015]">
                 {STUDIO_RATING_SUMMARY.productName}
               </strong>{' '}
-              from e-commerce leaders, service founders, and clinic operators working with{' '}
-              {FOUNDER_PROFILE.primaryName}.
+              from e-commerce leaders, service founders, and clinic operators partnering with the{' '}
+              {FOUNDER_PROFILE.studioName} team.
             </p>
           </div>
 

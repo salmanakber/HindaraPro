@@ -55,12 +55,12 @@ export function FounderSection({ onNavigate }: FounderSectionProps) {
           <div className="flex flex-col justify-between lg:col-span-7">
             <div>
               <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-                Founder &amp; Leadership
+                Agency Leadership &amp; Team
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
-                {FOUNDER_PROFILE.primaryName} —{' '}
+                Founded by {FOUNDER_PROFILE.primaryName} —{' '}
                 <span className="font-editorial text-[#5b21b6]">
-                  architect &amp; multi-SaaS builder.
+                  built by a multi-disciplinary team.
                 </span>
               </h2>
 
@@ -96,7 +96,7 @@ export function FounderSection({ onNavigate }: FounderSectionProps) {
                 href="#hire-me"
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#111015] px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#5b21b6]"
               >
-                Hire {FOUNDER_PROFILE.primaryName}
+                Work With Our Team
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
