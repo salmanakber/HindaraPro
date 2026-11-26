@@ -36,6 +36,7 @@ import {
   buildBlogIndexJsonLd,
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
+  isKnownStudioRoute,
   normalizeRoute,
   resolveRouteSeo,
   type StudioRoute,
@@ -54,6 +55,9 @@ export default function App() {
   const [route, setRoute] = useState<StudioRoute>(() =>
     normalizeRoute(window.location.pathname)
   );
+  const [isNotFound, setIsNotFound] = useState<boolean>(
+    () => !isKnownStudioRoute(window.location.pathname)
+  );
   const [selectedVenture, setSelectedVenture] = useState<SaaSVenture | null>(null);
   const [selectedProject, setSelectedProject] = useState<ClientCaseStudy | null>(null);
   const [externalBriefDraft, setExternalBriefDraft] = useState<ExternalBriefDraft | null>(null);
@@ -66,6 +70,7 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
+      setIsNotFound(!isKnownStudioRoute(window.location.pathname));
       setRoute(normalizeRoute(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
@@ -73,24 +78,49 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (isNotFound) {
+      document.title = '404 — Page Not Found | Hindara Labs';
+      upsertMeta('meta[name="robots"]', 'noindex, nofollow');
+      upsertMeta('meta[name="description"]', 'The requested page could not be found on Hindara Labs.');
+      document.querySelector('link[rel="canonical"]')?.remove();
+      document.querySelector('meta[property="og:url"]')?.remove();
+      document.getElementById('route-breadcrumb-ld')?.remove();
+      document.getElementById('route-article-ld')?.remove();
+      return;
+    }
+
     const meta = resolveRouteSeo(route);
     document.title = meta.title;
+    upsertMeta(
+      'meta[name="robots"]',
+      'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    );
     upsertMeta('meta[name="description"]', meta.description);
     upsertMeta('meta[name="keywords"]', meta.keywords);
     upsertMeta('meta[property="og:type"]', meta.ogType);
     upsertMeta('meta[property="og:title"]', meta.title);
     upsertMeta('meta[property="og:description"]', meta.description);
-    upsertMeta('meta[property="og:url"]', meta.canonicalUrl);
     upsertMeta('meta[property="og:image"]', meta.ogImage);
     upsertMeta('meta[property="og:image:alt"]', meta.ogImageAlt);
     upsertMeta('meta[name="twitter:title"]', meta.title);
     upsertMeta('meta[name="twitter:description"]', meta.description);
     upsertMeta('meta[name="twitter:image"]', meta.ogImage);
 
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) {
-      canonicalEl.setAttribute('href', meta.canonicalUrl);
+    let ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (!ogUrlEl) {
+      ogUrlEl = document.createElement('meta');
+      ogUrlEl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrlEl);
     }
+    ogUrlEl.setAttribute('content', meta.canonicalUrl);
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', meta.canonicalUrl);
 
     let breadcrumbScript = document.getElementById('route-breadcrumb-ld');
     if (!breadcrumbScript) {
@@ -115,7 +145,7 @@ export default function App() {
     } else if (articleScript) {
       articleScript.remove();
     }
-  }, [route]);
+  }, [route, isNotFound]);
 
   const navigate = (path: string, hash?: string) => {
     const targetRoute = normalizeRoute(path);
@@ -123,6 +153,7 @@ export default function App() {
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
     }
+    setIsNotFound(false);
     setRoute(targetRoute);
     if (hash) {
       window.setTimeout(() => {
@@ -191,7 +222,51 @@ export default function App() {
     <div className="min-h-screen bg-[#faf9f6] text-[#111015]">
       <Navbar currentPath={route} onNavigate={navigate} />
       <main>
-        {route === '/projects' ? (
+        {isNotFound ? (
+          <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-start justify-center px-6 py-24">
+            <p className="font-mono text-xs font-semibold tracking-widest text-violet-700 uppercase">
+              Error 404
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#111015] sm:text-5xl">
+              Page not found
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#524c66]">
+              The URL you requested is not an active Hindara Labs page. Explore our client work, agency services, or engineering journal below.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/');
+                }}
+                className="inline-flex items-center rounded-xl bg-[#111015] px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-800"
+              >
+                Return to Homepage
+              </a>
+              <a
+                href="/projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/projects');
+                }}
+                className="inline-flex items-center rounded-xl border border-[#e2ddf0] bg-white px-5 py-3 text-sm font-semibold text-[#111015] transition hover:border-violet-400"
+              >
+                View Client Work
+              </a>
+              <a
+                href="/services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/services');
+                }}
+                className="inline-flex items-center rounded-xl border border-[#e2ddf0] bg-white px-5 py-3 text-sm font-semibold text-[#111015] transition hover:border-violet-400"
+              >
+                Explore Services
+              </a>
+            </div>
+          </section>
+        ) : route === '/projects' ? (
           <ProjectsArchivePage
             onNavigate={navigate}
             onSelectVenture={setSelectedVenture}

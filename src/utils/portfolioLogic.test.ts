@@ -14,6 +14,9 @@ import {
 import { BLOG_POSTS, filterBlogPosts, getBlogPostBySlug } from '../data/blog.ts';
 import {
   applyRouteSeoToHtml,
+  getAllCanonicalUrls,
+  getCanonicalPathRedirect,
+  isKnownStudioRoute,
   normalizeRoute,
   resolveRouteSeo,
   ROUTE_SEO,
@@ -416,5 +419,47 @@ test('AGENCY_TRUST_STANDARDS and trust helpers cover ownership, senior engineeri
     assert.equal(/salman/i.test(fullCopy), false);
   }
 });
+
+test('canonical redirects, 404 noindex handling, and sitemap URLs prevent alternate-canonical duplicates', () => {
+  // Exact canonical routes should pass isKnownStudioRoute with zero redirect
+  const canonicalUrls = getAllCanonicalUrls();
+  assert.equal(canonicalUrls.length, 11);
+  for (const url of canonicalUrls) {
+    const pathOnly = url.replace('https://hindaralabs.com', '') || '/';
+    assert.equal(isKnownStudioRoute(pathOnly), true, `Expected known route: ${pathOnly}`);
+    assert.equal(getCanonicalPathRedirect(pathOnly), null, `Expected no redirect for ${pathOnly}`);
+  }
+
+  // Trailing slashes, /index.html, uppercase, and alias URLs should resolve to clean 301 targets
+  assert.equal(getCanonicalPathRedirect('/index.html'), '/');
+  assert.equal(getCanonicalPathRedirect('/services/'), '/services');
+  assert.equal(getCanonicalPathRedirect('/About'), '/about');
+  assert.equal(getCanonicalPathRedirect('/hire'), '/services');
+  assert.equal(getCanonicalPathRedirect('/case-studies/'), '/projects');
+  assert.equal(getCanonicalPathRedirect('/insights'), '/blog');
+  assert.equal(getCanonicalPathRedirect('/privacy-policy'), '/privacy');
+  assert.equal(getCanonicalPathRedirect('/terms-of-service'), '/terms');
+  assert.equal(isKnownStudioRoute('/services/'), false);
+  assert.equal(isKnownStudioRoute('/hire'), false);
+
+  // Unknown paths must not falsely redirect to '/' or validate as known routes (must 404 + noindex)
+  assert.equal(isKnownStudioRoute('/nonexistent-page'), false);
+  assert.equal(getCanonicalPathRedirect('/nonexistent-page'), null);
+  assert.equal(isKnownStudioRoute('/blog/nonexistent-post'), false);
+  assert.equal(getCanonicalPathRedirect('/blog/nonexistent-post'), null);
+
+  const rawHtml = fs.readFileSync('index.html', 'utf-8');
+  const notFoundHtml = applyRouteSeoToHtml(rawHtml, '/nonexistent-page', { notFound: true });
+  assert.ok(notFoundHtml.includes('<meta name="robots" content="noindex, nofollow" />'));
+  assert.equal(/<link\s+rel="canonical"/i.test(notFoundHtml), false);
+  assert.equal(/<meta\s+property="og:url"/i.test(notFoundHtml), false);
+  assert.ok(notFoundHtml.includes('<title>404 — Page Not Found | Hindara Labs</title>'));
+
+  // Sitemap XML must contain strictly the exact canonical URLs (zero redirects/duplicates)
+  const sitemapXml = fs.readFileSync('public/sitemap.xml', 'utf-8');
+  const sitemapLocs = Array.from(sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)).map((m) => m[1]);
+  assert.deepEqual(sitemapLocs, canonicalUrls);
+});
+
 
 

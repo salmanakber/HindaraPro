@@ -18,7 +18,11 @@ import {
   SERVICE_CAPABILITIES,
 } from './src/data/portfolio.ts';
 import { BLOG_POSTS } from './src/data/blog.ts';
-import { applyRouteSeoToHtml } from './src/data/seoRoutes.ts';
+import {
+  applyRouteSeoToHtml,
+  getCanonicalPathRedirect,
+  isKnownStudioRoute,
+} from './src/data/seoRoutes.ts';
 import {
   type AssistantLanguageCode,
   type AssistantMode,
@@ -173,7 +177,50 @@ async function sendHireEmail(
 
 async function createServer() {
   const app = express();
+  app.set('trust proxy', true);
   app.use(express.json({ limit: '64kb' }));
+
+  app.use((req, res, next) => {
+    const rawHost = (req.get('x-forwarded-host') || req.get('host') || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    const hostOnly = rawHost.split(':')[0];
+    const forwardedProto = (req.get('x-forwarded-proto') || req.protocol || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+
+    if (
+      hostOnly === 'www.hindaralabs.com' ||
+      (IS_PROD && hostOnly === 'hindaralabs.com' && forwardedProto === 'http')
+    ) {
+      res.redirect(301, `https://hindaralabs.com${req.originalUrl}`);
+      return;
+    }
+
+    if (req.path.startsWith('/api/')) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (
+        !req.path.startsWith('/api/') &&
+        !req.path.startsWith('/@') &&
+        !req.path.startsWith('/src/')
+      ) {
+        const canonicalTarget = getCanonicalPathRedirect(req.path);
+        if (canonicalTarget) {
+          const queryIdx = req.originalUrl.indexOf('?');
+          const querySuffix = queryIdx >= 0 ? req.originalUrl.slice(queryIdx) : '';
+          res.redirect(301, `${canonicalTarget}${querySuffix}`);
+          return;
+        }
+      }
+    }
+
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -805,9 +852,17 @@ ${trackContext}${
       }
       try {
         const rawHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
-        const seoHtml = applyRouteSeoToHtml(rawHtml, req.originalUrl);
+        const knownRoute = isKnownStudioRoute(cleanPath);
+        const seoHtml = applyRouteSeoToHtml(rawHtml, cleanPath, { notFound: !knownRoute });
         const transformed = await vite.transformIndexHtml(req.originalUrl, seoHtml);
-        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(transformed);
+        if (!knownRoute) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+          res.setHeader('Cache-Control', 'no-store');
+        }
+        res
+          .status(knownRoute ? 200 : 404)
+          .set({ 'Content-Type': 'text/html; charset=utf-8' })
+          .end(transformed);
       } catch (err) {
         vite.ssrFixStacktrace(err as Error);
         next(err);
@@ -818,8 +873,16 @@ ${trackContext}${
     const prodTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
     app.use(express.static(distDir, { index: false }));
     app.get('*', (req, res) => {
-      const seoHtml = applyRouteSeoToHtml(prodTemplate, req.path);
-      res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(seoHtml);
+      const knownRoute = isKnownStudioRoute(req.path);
+      const seoHtml = applyRouteSeoToHtml(prodTemplate, req.path, { notFound: !knownRoute });
+      if (!knownRoute) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Cache-Control', 'no-store');
+      }
+      res
+        .status(knownRoute ? 200 : 404)
+        .set({ 'Content-Type': 'text/html; charset=utf-8' })
+        .end(seoHtml);
     });
   }
 

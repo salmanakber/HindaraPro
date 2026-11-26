@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /assets/aistudio/
 
 Sitemap: https://hindaralabs.com/sitemap.xml

@@ -30,23 +30,113 @@ export interface RouteSeoMetadata {
 const BASE_DOMAIN = 'https://hindaralabs.com';
 const DEFAULT_HERO_IMAGE = `${BASE_DOMAIN}/src/assets/images/hero_digital_agency_studio_1795680784450.jpg`;
 const DEFAULT_HERO_IMAGE_ALT =
-  'Hindara Labs digital product, web engineering, Shopify Plus, and technical SEO agency workspace';
+  'Hindara Labs full-service software, web, mobile, and e-commerce agency workspace';
+
+const STATIC_ROUTES: ReadonlySet<StaticStudioRoute> = new Set([
+  '/',
+  '/projects',
+  '/about',
+  '/services',
+  '/blog',
+  '/privacy',
+  '/terms',
+]);
+
+const ROUTE_ALIAS_MAP: Record<string, StaticStudioRoute> = {
+  '/index.html': '/',
+  '/index.htm': '/',
+  '/case-studies': '/projects',
+  '/portfolio': '/projects',
+  '/work': '/projects',
+  '/hire': '/services',
+  '/insights': '/blog',
+  '/journal': '/blog',
+  '/privacy-policy': '/privacy',
+  '/terms-of-service': '/terms',
+};
+
+function stripQueryAndHash(pathname: string): string {
+  return pathname.split('?')[0].split('#')[0] || '/';
+}
+
+export function isKnownStudioRoute(pathname: string): boolean {
+  const clean = stripQueryAndHash(pathname);
+  if (clean === '/') return true;
+  if (clean.endsWith('/') || clean !== clean.toLowerCase()) {
+    return false;
+  }
+  if (STATIC_ROUTES.has(clean as StaticStudioRoute)) {
+    return true;
+  }
+  if (clean.startsWith('/blog/')) {
+    const slug = clean.slice('/blog/'.length);
+    const matched = getBlogPostBySlug(slug);
+    return Boolean(matched && matched.slug === slug);
+  }
+  return false;
+}
+
+export function getCanonicalPathRedirect(pathname: string): StudioRoute | null {
+  const raw = stripQueryAndHash(pathname);
+  if (raw === '' || raw === '/') {
+    return null;
+  }
+
+  const lower = raw.toLowerCase();
+  if (lower === '/index.html' || lower === '/index.htm') {
+    return '/';
+  }
+
+  const trimmedLower = lower.replace(/\/+$/, '') || '/';
+  if (trimmedLower in ROUTE_ALIAS_MAP) {
+    return ROUTE_ALIAS_MAP[trimmedLower];
+  }
+
+  if (STATIC_ROUTES.has(trimmedLower as StaticStudioRoute)) {
+    return raw === trimmedLower ? null : (trimmedLower as StaticStudioRoute);
+  }
+
+  if (trimmedLower.startsWith('/blog/')) {
+    const slug = trimmedLower.slice('/blog/'.length);
+    const matched = getBlogPostBySlug(slug);
+    if (matched) {
+      const target: StudioRoute = `/blog/${matched.slug}`;
+      return raw === target ? null : target;
+    }
+  }
+
+  return null;
+}
+
+export function getAllCanonicalUrls(): string[] {
+  return [
+    `${BASE_DOMAIN}/`,
+    `${BASE_DOMAIN}/projects`,
+    `${BASE_DOMAIN}/services`,
+    `${BASE_DOMAIN}/blog`,
+    ...BLOG_POSTS.map((post) => `${BASE_DOMAIN}/blog/${post.slug}`),
+    `${BASE_DOMAIN}/about`,
+    `${BASE_DOMAIN}/privacy`,
+    `${BASE_DOMAIN}/terms`,
+  ];
+}
 
 export function normalizeRoute(pathname: string): StudioRoute {
-  const clean = pathname.split('?')[0].split('#')[0].toLowerCase().replace(/\/+$/, '') || '/';
-  if (clean === '/projects' || clean === '/case-studies' || clean === '/portfolio' || clean === '/work') {
-    return '/projects';
+  const clean = stripQueryAndHash(pathname).toLowerCase().replace(/\/+$/, '') || '/';
+  if (clean in ROUTE_ALIAS_MAP) {
+    return ROUTE_ALIAS_MAP[clean];
   }
+  if (clean === '/projects') return '/projects';
   if (clean === '/about') return '/about';
-  if (clean === '/services' || clean === '/hire') return '/services';
-  if (clean === '/blog' || clean === '/insights' || clean === '/journal') return '/blog';
+  if (clean === '/services') return '/services';
+  if (clean === '/blog') return '/blog';
   if (clean.startsWith('/blog/')) {
     const slug = clean.slice('/blog/'.length);
     const matched = getBlogPostBySlug(slug);
     return matched ? `/blog/${matched.slug}` : '/blog';
   }
-  if (clean === '/privacy' || clean === '/privacy-policy') return '/privacy';
-  if (clean === '/terms' || clean === '/terms-of-service') return '/terms';
+  if (clean === '/privacy') return '/privacy';
+  if (clean === '/terms') return '/terms';
   return '/';
 }
 
@@ -293,7 +383,44 @@ export function buildBlogIndexJsonLd(): string {
   });
 }
 
-export function applyRouteSeoToHtml(html: string, pathname: string): string {
+export function applyRouteSeoToHtml(
+  html: string,
+  pathname: string,
+  options?: { notFound?: boolean }
+): string {
+  if (options?.notFound) {
+    let notFoundHtml = html;
+    notFoundHtml = notFoundHtml.replace(
+      /<title>[\s\S]*?<\/title>/i,
+      '<title>404 — Page Not Found | Hindara Labs</title>'
+    );
+    notFoundHtml = notFoundHtml.replace(
+      /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow" />'
+    );
+    notFoundHtml = notFoundHtml.replace(
+      /\s*<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/i,
+      ''
+    );
+    notFoundHtml = notFoundHtml.replace(
+      /\s*<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
+      ''
+    );
+    notFoundHtml = notFoundHtml.replace(
+      /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/i,
+      '<meta name="description" content="The requested page could not be found on Hindara Labs." />'
+    );
+    notFoundHtml = notFoundHtml.replace(
+      /\s*<script id="route-breadcrumb-ld"[\s\S]*?<\/script>/i,
+      ''
+    );
+    notFoundHtml = notFoundHtml.replace(
+      /\s*<script id="route-article-ld"[\s\S]*?<\/script>/i,
+      ''
+    );
+    return notFoundHtml;
+  }
+
   const meta = resolveRouteSeo(pathname);
   const safeTitle = escapeHtmlAttr(meta.title);
   const safeDesc = escapeHtmlAttr(meta.description);
@@ -306,51 +433,55 @@ export function applyRouteSeoToHtml(html: string, pathname: string): string {
   let updated = html;
   updated = updated.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
   updated = updated.replace(
-    /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
+    '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />'
+  );
+  updated = updated.replace(
+    /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="description" content="${safeDesc}" />`
   );
   updated = updated.replace(
-    /<meta\s+name="keywords"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+name="keywords"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="keywords" content="${safeKeywords}" />`
   );
   updated = updated.replace(
-    /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/>/i,
+    /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/i,
     `<link rel="canonical" href="${safeCanonical}" />`
   );
   updated = updated.replace(
-    /<meta\s+property="og:type"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+property="og:type"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:type" content="${safeOgType}" />`
   );
   updated = updated.replace(
-    /<meta\s+property="og:title"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+property="og:title"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:title" content="${safeTitle}" />`
   );
   updated = updated.replace(
-    /<meta\s+property="og:description"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+property="og:description"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:description" content="${safeDesc}" />`
   );
   updated = updated.replace(
-    /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:url" content="${safeCanonical}" />`
   );
   updated = updated.replace(
-    /<meta\s+property="og:image"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+property="og:image"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:image" content="${safeOgImage}" />`
   );
   updated = updated.replace(
-    /<meta\s+property="og:image:alt"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+property="og:image:alt"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:image:alt" content="${safeOgImageAlt}" />`
   );
   updated = updated.replace(
-    /<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="twitter:title" content="${safeTitle}" />`
   );
   updated = updated.replace(
-    /<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="twitter:description" content="${safeDesc}" />`
   );
   updated = updated.replace(
-    /<meta\s+name="twitter:image"\s+content="[\s\S]*?"\s*\/>/i,
+    /<meta\s+name="twitter:image"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="twitter:image" content="${safeOgImage}" />`
   );
 
