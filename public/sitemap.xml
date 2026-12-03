@@ -2,27 +2,33 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://hindaralabs.com/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://hindaralabs.com/projects</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://hindaralabs.com/services</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://hindaralabs.com/blog</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://hindaralabs.com/blog/production-ai-agents-and-rag-systems-for-us-uk-europe-teams</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
   </url>
   <url>
     <loc>https://hindaralabs.com/blog/sub-second-web-architecture-for-nextjs-and-shopify-plus</loc>
@@ -49,8 +55,26 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://hindaralabs.com/blog/offline-first-ios-and-android-apps-architecture-guide</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://hindaralabs.com/blog/multi-tenant-saas-architecture-billing-and-permissions</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://hindaralabs.com/blog/design-systems-and-ui-ux-craft-for-complex-b2b-software</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://hindaralabs.com/about</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>

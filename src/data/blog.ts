@@ -33,12 +33,70 @@ export interface BlogPost {
 
 export const BLOG_CATEGORIES: Array<{ id: BlogCategory; label: string }> = [
   { id: 'all', label: 'All Insights' },
+  { id: 'saas-ai-engineering', label: 'AI & SaaS Engineering' },
   { id: 'web-architecture', label: 'Web Architecture' },
   { id: 'shopify-commerce', label: 'Shopify & Commerce' },
-  { id: 'saas-ai-engineering', label: 'SaaS & AI Engineering' },
 ];
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'production-ai-agents-and-rag-systems-for-us-uk-europe-teams',
+    title: 'Production AI Agents & Custom RAG Systems: Engineering Blueprint',
+    excerpt:
+      'Moving beyond fragile chat demos requires deterministic tool execution, strict citation grounding, data isolation boundaries, and verifiable latency budgets. Here is how Hindara Labs ships production AI.',
+    category: 'saas-ai-engineering',
+    categoryLabel: 'AI & SaaS Engineering',
+    publishedAt: '2026-11-28',
+    updatedAt: '2026-12-01',
+    publishedLabel: 'Dec 2026',
+    readTimeMinutes: 8,
+    authorName: 'Hindara Labs Engineering',
+    authorRole: 'AI Architecture & Systems Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/blog_architecture_whiteboard_1796281725116.jpg',
+    coverImageAlt:
+      'Hindara Labs systems architect sketching multi-agent retrieval flow and guardrail nodes on a studio glass whiteboard',
+    targetKeywords: [
+      'custom AI development agency',
+      'AI agent development services',
+      'enterprise RAG architecture',
+      'AI automation agency US UK Europe',
+      'GDPR compliant LLM systems',
+    ],
+    keyTakeaways: [
+      'Enterprise AI reliability starts with hybrid vector plus relational SQL retrieval—ensuring agents ground answers in permission-filtered customer records rather than raw unstructured dumps.',
+      'High-stakes mutations across billing, CRM, or ERP endpoints must pass deterministic validation schemas and human-approval gates before execution.',
+      'Zero-data-retention model endpoints paired with strict regional hosting keep sensitive corporate knowledge protected under privacy mandates.',
+    ],
+    sections: [
+      {
+        heading: 'Why naive AI prototypes break under real enterprise operations',
+        paragraphs: [
+          'Over the past two years, product teams everywhere have piloted dozens of AI assistants that looked impressive in a 30-second demo yet stumbled the week real staff relied on them. Without deterministic boundaries, autonomous agents hallucinate API parameters, leak cross-tenant context, or stall unpredictably behind slow multi-hop prompts.',
+          'Engineering trustworthy AI agents requires treating language models as bounded reasoning components inside a resilient software system—backed by typed APIs, idempotent queues, and automated regression checks.',
+        ],
+      },
+      {
+        heading: 'Five architectural standards we enforce for production AI systems',
+        paragraphs: [
+          'Whether Hindara Labs is building an internal legal research agent, a multi-channel customer support concierge, or automated SaaS workflow orchestration, every system ships with measurable guardrails baked in.',
+        ],
+        bullets: [
+          'Tenant-isolated hybrid retrieval combining semantic embeddings with strict PostgreSQL row-level permission filters.',
+          'Typed JSON schema tool calling with bounded parameter validation before any external ERP, CRM, or Stripe mutation runs.',
+          'Automated evaluation suites scoring grounded citations, refusal accuracy, and tail response latency prior to production rollout.',
+          'Regional model routing and zero-training-retention enterprise endpoints aligned with UK GDPR and European AI governance.',
+        ],
+      },
+      {
+        heading: 'Shipping measurable business outcomes instead of hype',
+        paragraphs: [
+          'When AI workflows sit cleanly on top of structured software architecture, organizations cut manual triage times by 60 to 80 percent while keeping complete human visibility and audit logs. From initial feasibility scoping to production deployment, our team delivers custom AI systems you own outright.',
+        ],
+      },
+    ],
+    relatedServicePath: '/services',
+    relatedServiceLabel: 'Explore AI Agent & Custom Software Services',
+  },
   {
     slug: 'sub-second-web-architecture-for-nextjs-and-shopify-plus',
     title: 'Sub-Second Storefronts: Engineering Fast React, Next.js & Shopify Plus Platforms',
@@ -50,11 +108,11 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-11-26',
     publishedLabel: 'Nov 2026',
     readTimeMinutes: 7,
-    authorName: 'Suleman Khan',
-    authorRole: 'Founder & Principal Architect, Hindara Labs',
-    coverImagePath: '/src/assets/images/blog_technical_seo_architecture_1795680784524.jpg',
+    authorName: 'Hindara Labs Engineering',
+    authorRole: 'Web & Commerce Architecture Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/blog_engineering_review_1796281726448.jpg',
     coverImageAlt:
-      'Hindara Labs web engineering workstation showing 98 performance score telemetry and clean architecture code',
+      'Three senior software engineers reviewing React, Next.js, and Shopify Plus web architecture on laptops over coffee',
     targetKeywords: [
       'headless Shopify Plus agency',
       'React web performance engineering',
@@ -63,8 +121,8 @@ export const BLOG_POSTS: BlogPost[] = [
       'custom web platform engineering',
     ],
     keyTakeaways: [
-      'Shipping a single lightweight HTML payload with clean server-rendered page metadata ensures every deep link loads cleanly on mobile networks and shares properly across channels.',
-      'Replacing heavy runtime 3D hero scenes and synchronous third-party scripts cuts mobile First Contentful Paint from 4+ seconds down to under 1.1 seconds.',
+      'Shipping clean server-rendered page payloads with descriptive metadata ensures every deep link loads rapidly on mobile networks and shares accurately across channels.',
+      'Replacing heavy runtime blockers and synchronous third-party scripts cuts mobile First Contentful Paint from 4+ seconds down to under 1.1 seconds.',
       'Clean semantic markup, accessible typography, and disciplined edge caching drive higher organic discoverability and conversion lift together.',
     ],
     sections: [
@@ -81,7 +139,7 @@ export const BLOG_POSTS: BlogPost[] = [
           'Speed and clarity come from eliminating waste rather than chasing complex tooling tricks. Across client launches and our own production web software, our engineering team audits every asset, bundle chunk, and API waterfall against strict performance budgets.',
         ],
         bullets: [
-          'Keep above-the-fold hero layouts focused with crisp typography and properly sized imagery instead of blocking WebGL canvases.',
+          'Keep above-the-fold hero layouts focused with crisp typography and properly sized imagery instead of blocking scripts.',
           'Defer non-critical interactive widgets until after first paint so primary content stays instantly responsive.',
           'Render clean, descriptive page titles, structured product data, and breadcrumb hierarchy for every route.',
           'Use optimistic state updates for slide-out cart drawers and filters so interactions feel instantaneous.',
@@ -108,17 +166,17 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-11-26',
     publishedLabel: 'Nov 2026',
     readTimeMinutes: 6,
-    authorName: 'Suleman Khan',
-    authorRole: 'Founder & Principal Architect, Hindara Labs',
-    coverImagePath: '/src/assets/images/blog_ecommerce_ai_concierge_1795680785242.jpg',
+    authorName: 'Hindara Labs Editorial',
+    authorRole: 'Conversational AI Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/blog_ux_wireframe_desk_1796281727631.jpg',
     coverImageAlt:
-      'Minimalist ecommerce storefront on laptop and smartphone running a fast embedded AI shopping concierge widget',
+      'Product designer sketching conversational AI storefront wireframes and interface layouts alongside laptop on birch studio desk',
     targetKeywords: [
       'Webflow AI chatbot',
       'Wix AI chatbot',
       'Shopify AI support chatbot',
       'TidyAgent Shopify app',
-      'ecommerce conversion rate optimization',
+      'conversational AI agency',
     ],
     keyTakeaways: [
       'Traditional live-chat widgets inject 400KB+ of synchronous bundles and heavy frames that sluggishly delay interactive storefront controls.',
@@ -158,30 +216,30 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'custom-software-and-saas-agency-vs-freelancers',
-    title: 'Choosing a Dedicated Full-Service Digital Engineering Agency Over Outsourced Dev Shops',
+    title: 'Choosing a Dedicated International Engineering Agency Over Outsourced Dev Shops',
     excerpt:
-      'Why startups and growing brands burn months on agency middlemen—and what changes when one cohesive engineering and product design team ships your backend, frontend, mobile apps, and cloud infrastructure together.',
+      'Why product companies lose months on agency middlemen—and what changes when one cohesive engineering and UI/UX team ships your AI, SaaS, mobile apps, and cloud together.',
     category: 'saas-ai-engineering',
-    categoryLabel: 'SaaS & AI Engineering',
+    categoryLabel: 'AI & SaaS Engineering',
     publishedAt: '2026-11-05',
     updatedAt: '2026-11-26',
     publishedLabel: 'Nov 2026',
     readTimeMinutes: 6,
     authorName: 'Suleman Khan',
-    authorRole: 'Founder & Managing Director, Hindara Labs',
+    authorRole: 'Founder & Principal Architect, Hindara Labs',
     coverImagePath: '/src/assets/images/blog_saas_product_engineering_1795680785393.jpg',
     coverImageAlt:
       'Agency engineering planning desk with clean software architecture wireframes and production laptop',
     targetKeywords: [
       'digital product agency',
-      'custom software development agency',
+      'custom software development agency US UK Europe',
       'SaaS MVP engineering agency',
       'dedicated software development team',
       'full stack web and mobile agency',
     ],
     keyTakeaways: [
       'Traditional agencies separate sales partners from the junior subcontractors who actually write your code—creating costly translation drift and brittle technical debt.',
-      'Working with a dedicated full-service agency keeps system architecture, API security, UI craft, and weekly deployments inside one accountable engineering team.',
+      'Working with a dedicated senior-led agency keeps system architecture, API security, UI craft, and weekly deployments inside one accountable team.',
       'Evaluating an agency by the production systems it operates—not just pitch decks—reveals whether they understand uptime, billing edge cases, and real user scale.',
     ],
     sections: [
@@ -189,7 +247,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'The agency bait-and-switch that stalls 0-to-1 launches',
         paragraphs: [
           'Nearly every founder or VP of Product has lived through the same pattern: a polished sales director pitches a clean 8-week roadmap, contracts are signed, and two weeks later sprint calls are led by an account coordinator relaying messages to an external offshore pool.',
-          'Without principal architectural oversight on day one, teams skip multi-tenant database boundaries, hardcode fragile third-party webhooks, and treat responsive accessibility as an afterthought. By month three, half the budget is spent refactoring foundational code.',
+          'Without senior architectural oversight on day one, teams skip multi-tenant database boundaries, hardcode fragile third-party webhooks, and treat responsive accessibility as an afterthought. By month three, half the budget is spent refactoring foundational code.',
         ],
       },
       {
@@ -200,14 +258,14 @@ export const BLOG_POSTS: BlogPost[] = [
         bullets: [
           'Week 1 technical architecture & relational schema review before full UI buildout.',
           'Weekly working staging deployments you can click through on real devices—never static slide updates.',
-          'Direct collaboration with the engineers and designers shipping your web, mobile, cloud, or commerce build.',
+          'Direct collaboration with the engineers and designers shipping your web, mobile, AI, or commerce build.',
           '100% clean GitHub repository ownership, documented environment variables, and automated test coverage from day one.',
         ],
       },
       {
         heading: 'Choosing between fixed-scope sprints and retained product partners',
         paragraphs: [
-          'New platforms, headless Shopify rebuilds, and React Native apps thrive on clear 4-to-8 week milestone builds with defined acceptance criteria. Post-launch scaleups and multi-product companies benefit from retained senior architecture capacity to unblock roadmaps, ship complex integrations, and mentor internal teams.',
+          'New platforms, AI workflows, and iOS/Android mobile apps thrive on clear 4-to-8 week milestone builds with defined acceptance criteria. Post-launch scaleups and multi-product companies benefit from retained senior architecture capacity to unblock roadmaps, ship complex integrations, and mentor internal teams.',
         ],
       },
     ],
@@ -225,8 +283,8 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-11-26',
     publishedLabel: 'Oct 2026',
     readTimeMinutes: 8,
-    authorName: 'Suleman Khan',
-    authorRole: 'Founder & Principal Architect, Hindara Labs',
+    authorName: 'Hindara Labs Engineering',
+    authorRole: 'Commerce & API Integrations Team, Hindara Labs',
     coverImagePath: '/src/assets/images/blog_shopify_erp_pipelines_1795680786289.jpg',
     coverImageAlt:
       'Dual laptop and tablet displaying commerce order telemetry and real-time accounting ledger synchronization',
@@ -235,7 +293,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Shopify custom app developer',
       'Shopify QuickBooks integration',
       'Shopify GraphQL webhooks',
-      'ecommerce inventory automation',
+      'enterprise API integration agency',
     ],
     keyTakeaways: [
       'Relying solely on raw Shopify webhooks drops updates during flash sales; reliable commerce pipelines combine webhook ingestion with scheduled GraphQL reconciliation.',
@@ -271,6 +329,177 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
     relatedServicePath: '/about',
     relatedServiceLabel: 'Read About Our Engineering Standards',
+  },
+  {
+    slug: 'offline-first-ios-and-android-apps-architecture-guide',
+    title: 'Building Offline-First iOS & Android Apps That Sync Cleanly at Scale',
+    excerpt:
+      'Field crews, clinicians, and international travelers cannot afford frozen spinners when cellular signal drops. Explore how Hindara Labs builds local-first mobile architectures with deterministic conflict resolution.',
+    category: 'web-architecture',
+    categoryLabel: 'Mobile & Cross-Platform',
+    publishedAt: '2026-10-19',
+    updatedAt: '2026-12-01',
+    publishedLabel: 'Oct 2026',
+    readTimeMinutes: 7,
+    authorName: 'Hindara Labs Mobile Squad',
+    authorRole: 'iOS, Android & React Native Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/concept_pulsepay_mobile_1796209727602.jpg',
+    coverImageAlt:
+      'Dual mobile interfaces displaying synchronized offline-ready financial and field workflow state',
+    targetKeywords: [
+      'mobile app development agency iOS Android',
+      'React Native offline first architecture',
+      'Swift Kotlin cross platform agency',
+      'mobile field service app development',
+    ],
+    keyTakeaways: [
+      'Every primary screen action should write to an encrypted local SQLite queue immediately—rendering instant feedback before background network sync runs.',
+      'Separating media binary uploads (photos, signatures) from lightweight JSON state deltas keeps poor connections responsive.',
+      'Biometric authentication paired with encrypted keychain storage protects sensitive enterprise data even when devices go offline.',
+    ],
+    sections: [
+      {
+        heading: 'Why online-only mobile apps fail real-world users',
+        paragraphs: [
+          'Most mobile MVPs are architected like desktop browser tabs: tap Save, show a modal spinner, wait for an HTTP 200 response. The moment a technician enters a basement mechanical room or a traveler boards a train, requests time out and unsaved form data vanishes.',
+          'At Hindara Labs, across both our client healthcare and logistics mobile apps and our commercial TidyFlow mobile suite, reliable field mobility starts with local-first state persistence.',
+        ],
+      },
+      {
+        heading: 'Core patterns we implement across Swift, Kotlin, Flutter & React Native',
+        paragraphs: [
+          'Whether delivering native Swift/Kotlin applications or shared-core React Native builds, our mobile engineers enforce clear sync contracts between device storage and backend APIs.',
+        ],
+        bullets: [
+          'Versioned optimistic write queues stored locally with unique idempotency keys.',
+          'Chunked background media uploaders that resume cleanly across network handoffs.',
+          'Strict role-scoped token refresh flows backed by iOS Keychain and Android Keystore.',
+          'Automated App Store and Google Play release pipelines with staged rollout monitoring.',
+        ],
+      },
+      {
+        heading: 'Fast 60fps interaction builds daily adoption',
+        paragraphs: [
+          'When mobile gestures respond immediately and battery consumption stays disciplined, adoption across internal staff and consumers climbs dramatically—turning software into a habit rather than a chore.',
+        ],
+      },
+    ],
+    relatedServicePath: '/services',
+    relatedServiceLabel: 'Explore iOS & Android Mobile Development',
+  },
+  {
+    slug: 'multi-tenant-saas-architecture-billing-and-permissions',
+    title: 'Multi-Tenant SaaS Architecture: Workspace Isolation, Billing & Role Permissions',
+    excerpt:
+      'Shipping a SaaS prototype is straightforward; operating multi-tenant customer workspaces, tiered Stripe billing, and audit logs cleanly takes upfront discipline.',
+    category: 'saas-ai-engineering',
+    categoryLabel: 'AI & SaaS Engineering',
+    publishedAt: '2026-10-10',
+    updatedAt: '2026-11-30',
+    publishedLabel: 'Oct 2026',
+    readTimeMinutes: 9,
+    authorName: 'Hindara Labs Engineering',
+    authorRole: 'SaaS Systems Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/project_klarapay_saas_1795070960498.jpg',
+    coverImageAlt:
+      'Multi-tenant B2B SaaS financial dashboard and subscription architecture rendered on studio laptop',
+    targetKeywords: [
+      'SaaS product development agency',
+      'multi-tenant PostgreSQL architecture',
+      'Stripe Connect subscription SaaS',
+      '0 to 1 SaaS engineering',
+    ],
+    keyTakeaways: [
+      'Model workspace organizations, memberships, and role permissions on day one instead of bolting teams onto single-user accounts later.',
+      'Store billing entitlement state from idempotent webhook handlers so canceled, paused, and upgraded subscriptions stay strictly synchronized.',
+      'Pair strict database tenant scoping with automated permission tests covering every protected API mutation.',
+    ],
+    sections: [
+      {
+        heading: 'The hidden cost of retrofitting workspaces after launch',
+        paragraphs: [
+          'Countless SaaS products launch quickly with flat user_id foreign keys across tables, only to hit a wall when the first enterprise buyer asks for five team seats, distinct billing roles, and single sign-on. Splitting data models mid-flight often halts feature shipping for months.',
+          'Hindara Labs avoids that bottleneck by designing organization-first schemas from sprint one of every SaaS build.',
+        ],
+      },
+      {
+        heading: 'Architectural pillars for resilient B2B SaaS products',
+        paragraphs: [
+          'Because our team builds both commercial SaaS products and custom client platforms, every multi-tenant release follows battle-tested infrastructure patterns.',
+        ],
+        bullets: [
+          'Organization-scoped authorization middleware enforced server-side on every endpoint.',
+          'Stripe Billing & Stripe Connect synchronization via signature-verified webhooks.',
+          'Structured audit logs recording sensitive role, export, and configuration changes.',
+          'Zero-downtime relational schema migrations paired with automated smoke checks.',
+        ],
+      },
+      {
+        heading: 'Built to scale cleanly with enterprise buyers',
+        paragraphs: [
+          'Clean multi-tenant foundations shorten enterprise security reviews and let product teams ship new features weekly without fear of cross-customer leaks.',
+        ],
+      },
+    ],
+    relatedServicePath: '/projects',
+    relatedServiceLabel: 'Inspect Live SaaS & Client Case Studies',
+  },
+  {
+    slug: 'design-systems-and-ui-ux-craft-for-complex-b2b-software',
+    title: 'Designing High-Clarity B2B Interfaces: Practical UI/UX Systems That Convert',
+    excerpt:
+      'Enterprise software does not have to feel cluttered or confusing. Learn how Hindara Labs structures typography, spacing, and interactive workflows so users trust your product in seconds.',
+    category: 'web-architecture',
+    categoryLabel: 'UI/UX & Product Design',
+    publishedAt: '2026-10-02',
+    updatedAt: '2026-11-28',
+    publishedLabel: 'Oct 2026',
+    readTimeMinutes: 6,
+    authorName: 'Hindara Labs Design',
+    authorRole: 'Product Design & Systems Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/studio_architecture_desk_1795070961032.jpg',
+    coverImageAlt:
+      'Clean UI/UX product workstation displaying structured software dashboards and typographic hierarchy',
+    targetKeywords: [
+      'UI UX design agency SaaS',
+      'B2B product design system',
+      'Figma design tokens SaaS dashboard',
+      'enterprise interface architecture',
+    ],
+    keyTakeaways: [
+      'Visual hierarchy comes from deliberate whitespace, restrained color budgets, and clear typography—never piling decorative badges or borders onto every card.',
+      'Designing empty, loading, validation, and permission states alongside happy-path screens prevents brittle UX surprises during engineering sprints.',
+      'Shared token parity between Figma components and Tailwind/React primitives accelerates weekly shipping without visual drift.',
+    ],
+    sections: [
+      {
+        heading: 'Why visual restraint outperforms loud dashboards',
+        paragraphs: [
+          'Operators, finance leads, and shoppers rely on digital tools to complete work quickly—not to squint through competing gradients and cluttered widgets. High-performing interfaces reduce cognitive load by establishing a clear reading order and one unmistakable primary action per screen.',
+          'Across our UI/UX design engagements, every token—from tabular numeral alignment in reports to accessible contrast ratios—serves speed and comprehension.',
+        ],
+      },
+      {
+        heading: 'How design and engineering work together at Hindara Labs',
+        paragraphs: [
+          'Rather than handing off static Figma artboards over a wall, our product designers and frontend engineers iterate inside a unified token system.',
+        ],
+        bullets: [
+          'Clear 60-30-10 surface distribution preserving clean whitespace and focal anchors.',
+          'Complete responsive coverage verified directly across desktop and touch devices.',
+          'Keyboard-accessible dialogs, forms, and tabs meeting WCAG AA contrast standards.',
+          'Reusable component libraries clients own outright inside their codebase.',
+        ],
+      },
+      {
+        heading: 'First impressions shape buyer and investor confidence',
+        paragraphs: [
+          'Whether launching a brand flagship site or an internal operational platform, refined visual craft communicates reliability before a single sales call begins.',
+        ],
+      },
+    ],
+    relatedServicePath: '/services',
+    relatedServiceLabel: 'Explore UI/UX & Product Design Services',
   },
 ];
 

@@ -5,8 +5,11 @@ import {
   AGENCY_TRUST_STANDARDS,
   CLIENT_PROJECTS,
   CLIENT_REVIEWS,
+  CONCEPT_SHOWCASES,
   FAQ_ITEMS,
+  FOUNDER_PROFILE,
   METHODOLOGY_PHASES,
+  PARTNER_PLATFORMS,
   SAAS_VENTURES,
   SERVICE_CAPABILITIES,
   STUDIO_RATING_SUMMARY,
@@ -27,8 +30,11 @@ import {
   buildHireBriefDraftAction,
   buildHireScopeSummary,
   buildScopeRecommendationAction,
+  buildUnifiedShowcaseItems,
   buildVentureSpotlightAction,
   filterClientProjects,
+  filterServiceCapabilities,
+  filterShowcaseItems,
   filterTrustStandards,
   filterVentures,
   getAdjacentMethodologyPhaseId,
@@ -39,6 +45,7 @@ import {
   recommendEngagementScope,
   resolveAssistantLanguage,
   sanitizeSpeechText,
+  stepCarouselIndex,
   validateHireBrief,
   type HireBriefInput,
 } from './portfolioLogic.ts';
@@ -105,6 +112,59 @@ test('CLIENT_PROJECTS and filterClientProjects maintain unique slugs, images, an
   }
 });
 
+test('CONCEPT_SHOWCASES and unified showcase helpers separate live products from explicit concept demos', () => {
+  assert.equal(CONCEPT_SHOWCASES.length, 3);
+  const forbiddenVisiblePattern =
+    /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
+
+  for (const concept of CONCEPT_SHOWCASES) {
+    assert.equal(concept.isConcept, true);
+    assert.equal(concept.statusLabel, 'Concept Showcase · Capability Demo');
+    assert.ok(concept.imagePath.startsWith('/src/assets/images/'));
+    const text = `${concept.name} ${concept.tagline} ${concept.summary} ${concept.capabilities.join(' ')}`;
+    assert.equal(forbiddenVisiblePattern.test(text), false);
+    assert.equal(/salman/i.test(text), false);
+  }
+
+  const unified = buildUnifiedShowcaseItems(SAAS_VENTURES, CONCEPT_SHOWCASES);
+  assert.equal(unified.length, SAAS_VENTURES.length + CONCEPT_SHOWCASES.length);
+  assert.equal(unified[0].id, 'tidyflow');
+  assert.equal(unified[1].id, 'slotwise');
+  assert.equal(unified[0].isConcept, false);
+  assert.equal(unified[1].isConcept, false);
+
+  const liveOnly = filterShowcaseItems(unified, 'live-products');
+  assert.equal(liveOnly.length, SAAS_VENTURES.length);
+  assert.ok(liveOnly.every((item) => !item.isConcept));
+
+  const conceptsOnly = filterShowcaseItems(unified, 'concepts');
+  assert.equal(conceptsOnly.length, CONCEPT_SHOWCASES.length);
+  assert.ok(conceptsOnly.every((item) => item.isConcept && item.badgeText.includes('Concept Showcase')));
+
+  assert.equal(stepCarouselIndex(0, 5, 'prev'), 4);
+  assert.equal(stepCarouselIndex(4, 5, 'next'), 0);
+  assert.equal(stepCarouselIndex(0, 0, 'next'), 0);
+});
+
+test('SERVICE_CAPABILITIES covers all 9 requested agency services and category filters', () => {
+  assert.equal(SERVICE_CAPABILITIES.length, 9);
+  assert.equal(filterServiceCapabilities(SERVICE_CAPABILITIES, 'all').length, 9);
+  assert.equal(filterServiceCapabilities(SERVICE_CAPABILITIES, 'ai-automation').length, 3);
+  assert.equal(filterServiceCapabilities(SERVICE_CAPABILITIES, 'apps-saas').length, 3);
+  assert.equal(filterServiceCapabilities(SERVICE_CAPABILITIES, 'design-systems').length, 3);
+
+  const titles = SERVICE_CAPABILITIES.map((c) => c.title);
+  assert.ok(titles.includes('AI Development & AI-Powered Solutions'));
+  assert.ok(titles.includes('AI Agents & Intelligent Automation'));
+  assert.ok(titles.includes('AI Chatbots & Conversational AI'));
+  assert.ok(titles.includes('Mobile App Development (iOS & Android)'));
+  assert.ok(titles.includes('Website Design & Development'));
+  assert.ok(titles.includes('SaaS Product Development'));
+  assert.ok(titles.includes('Custom Software Development'));
+  assert.ok(titles.includes('UI/UX Design'));
+  assert.ok(titles.includes('API Development & System Integrations'));
+});
+
 test('CLIENT_REVIEWS and STUDIO_RATING_SUMMARY contain valid 5-star review parity with zero alias leaks', () => {
   assert.equal(CLIENT_REVIEWS.length, 4);
   assert.equal(STUDIO_RATING_SUMMARY.ratingValue, '4.9');
@@ -161,7 +221,7 @@ test('buildHireScopeSummary generates structured brief details and mailto URI', 
 
   const summary = buildHireScopeSummary(input);
   assert.ok(summary.briefId.startsWith('HL-'));
-  assert.equal(summary.trackTitle, 'Mobile, E-Commerce & AI Build');
+  assert.equal(summary.trackTitle, 'Mobile, Chatbot & API Integration Build');
   assert.equal(summary.deliverables.length, 3);
   assert.ok(summary.mailtoHref.startsWith('mailto:hindarapro@gmail.com?subject='));
   assert.ok(summary.formattedBriefText.includes('Suleman Khan'));
@@ -170,17 +230,22 @@ test('buildHireScopeSummary generates structured brief details and mailto URI', 
 });
 
 test('BLOG_POSTS and filterBlogPosts maintain editorial agency articles without alias or public SEO jargon leaks', () => {
-  assert.equal(BLOG_POSTS.length, 4);
-  assert.equal(SERVICE_CAPABILITIES.length, 6);
+  assert.equal(BLOG_POSTS.length, 8);
+  assert.equal(SERVICE_CAPABILITIES.length, 9);
+  assert.equal(/\b(us|uk|europe)\b/i.test(BLOG_POSTS[0].title), false);
+  assert.equal(/\b(us|uk|europe)\b/i.test(ROUTE_SEO['/'].title), false);
+  assert.equal(/\b(us|uk|europe)\b/i.test(ROUTE_SEO['/services'].title), false);
+  assert.equal(FOUNDER_PROFILE.founderNote.name, 'Suleman Khan');
 
   const archPosts = filterBlogPosts(BLOG_POSTS, 'web-architecture', '');
-  assert.equal(archPosts.length, 1);
-  assert.equal(archPosts[0].slug, 'sub-second-web-architecture-for-nextjs-and-shopify-plus');
+  assert.equal(archPosts.length, 3);
+  assert.ok(archPosts.some((p) => p.slug === 'sub-second-web-architecture-for-nextjs-and-shopify-plus'));
 
   const webflowPosts = filterBlogPosts(BLOG_POSTS, 'all', 'Webflow');
   assert.ok(webflowPosts.some((p) => p.slug === 'ai-chatbots-for-webflow-wix-and-shopify-stores'));
 
-  const forbiddenVisiblePattern = /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse)\b/i;
+  const forbiddenVisiblePattern =
+    /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
   const slugs = new Set<string>();
   for (const post of BLOG_POSTS) {
     assert.ok(!slugs.has(post.slug));
@@ -192,7 +257,10 @@ test('BLOG_POSTS and filterBlogPosts maintain editorial agency articles without 
     assert.ok(!post.excerpt.includes('Salman'));
     assert.equal(forbiddenVisiblePattern.test(post.title), false);
     assert.equal(forbiddenVisiblePattern.test(post.excerpt), false);
-    assert.equal(forbiddenVisiblePattern.test(post.sections.map((s) => `${s.heading} ${s.paragraphs.join(' ')}`).join(' ')), false);
+    assert.equal(
+      forbiddenVisiblePattern.test(post.sections.map((s) => `${s.heading} ${s.paragraphs.join(' ')}`).join(' ')),
+      false
+    );
     assert.ok(getBlogPostBySlug(post.slug));
   }
 
@@ -323,7 +391,6 @@ test('applyRouteSeoToHtml injects unique canonical, OG/Twitter tags, BreadcrumbL
   assert.ok(projectsHtml.includes('<link rel="canonical" href="https://hindaralabs.com/projects" />'));
   assert.ok(projectsHtml.includes('Webflow AI chatbot') || rawHtml.includes('Webflow AI chatbot'));
 
-  // Validate JSON-LD Product & SoftwareApplication nodes include offers + aggregateRating (required by Google Rich Results)
   const ldMatch = rawHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch);
   const parsed = JSON.parse(ldMatch[1]) as { '@graph': Array<Record<string, unknown>> };
@@ -347,7 +414,6 @@ test('applyRouteSeoToHtml injects unique canonical, OG/Twitter tags, BreadcrumbL
   assert.ok(faqNode);
   assert.equal((faqNode.mainEntity as unknown[]).length, FAQ_ITEMS.length);
 
-  // Verify /blog and /blog/:slug SEO + BlogPosting JSON-LD injection
   assert.equal(normalizeRoute('/insights'), '/blog');
   const blogSlug = 'sub-second-web-architecture-for-nextjs-and-shopify-plus';
   const blogMeta = resolveRouteSeo(`/blog/${blogSlug}`);
@@ -375,7 +441,8 @@ test('METHODOLOGY_PHASES defines complete 0-1 lifecycle from discovery to deploy
   assert.equal(METHODOLOGY_PHASES[4].id, 'deployment-handover');
   assert.ok(METHODOLOGY_PHASES[4].title.includes('Deployment'));
 
-  const forbiddenVisiblePattern = /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
+  const forbiddenVisiblePattern =
+    /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
   for (let i = 0; i < METHODOLOGY_PHASES.length; i += 1) {
     const phase = METHODOLOGY_PHASES[i];
     assert.equal(phase.step, `0${i + 1}`);
@@ -409,7 +476,8 @@ test('AGENCY_TRUST_STANDARDS and trust helpers cover ownership, senior engineeri
   assert.equal(getTrustStandard(AGENCY_TRUST_STANDARDS, 'founder-access').index, '03');
   assert.equal(getTrustStandard(AGENCY_TRUST_STANDARDS, 'missing-id').id, 'code-ownership');
 
-  const forbiddenVisiblePattern = /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
+  const forbiddenVisiblePattern =
+    /\b(seo|rich results|schema\.org|cwv|ssr meta|lighthouse|supercharge|empower|unlock|elevate)\b/i;
   for (let i = 0; i < AGENCY_TRUST_STANDARDS.length; i += 1) {
     const std = AGENCY_TRUST_STANDARDS[i];
     assert.equal(std.index, `0${i + 1}`);
@@ -421,16 +489,14 @@ test('AGENCY_TRUST_STANDARDS and trust helpers cover ownership, senior engineeri
 });
 
 test('canonical redirects, 404 noindex handling, and sitemap URLs prevent alternate-canonical duplicates', () => {
-  // Exact canonical routes should pass isKnownStudioRoute with zero redirect
   const canonicalUrls = getAllCanonicalUrls();
-  assert.equal(canonicalUrls.length, 11);
+  assert.equal(canonicalUrls.length, 15);
   for (const url of canonicalUrls) {
     const pathOnly = url.replace('https://hindaralabs.com', '') || '/';
     assert.equal(isKnownStudioRoute(pathOnly), true, `Expected known route: ${pathOnly}`);
     assert.equal(getCanonicalPathRedirect(pathOnly), null, `Expected no redirect for ${pathOnly}`);
   }
 
-  // Trailing slashes, /index.html, uppercase, and alias URLs should resolve to clean 301 targets
   assert.equal(getCanonicalPathRedirect('/index.html'), '/');
   assert.equal(getCanonicalPathRedirect('/services/'), '/services');
   assert.equal(getCanonicalPathRedirect('/About'), '/about');
@@ -442,7 +508,6 @@ test('canonical redirects, 404 noindex handling, and sitemap URLs prevent altern
   assert.equal(isKnownStudioRoute('/services/'), false);
   assert.equal(isKnownStudioRoute('/hire'), false);
 
-  // Unknown paths must not falsely redirect to '/' or validate as known routes (must 404 + noindex)
   assert.equal(isKnownStudioRoute('/nonexistent-page'), false);
   assert.equal(getCanonicalPathRedirect('/nonexistent-page'), null);
   assert.equal(isKnownStudioRoute('/blog/nonexistent-post'), false);
@@ -455,11 +520,56 @@ test('canonical redirects, 404 noindex handling, and sitemap URLs prevent altern
   assert.equal(/<meta\s+property="og:url"/i.test(notFoundHtml), false);
   assert.ok(notFoundHtml.includes('<title>404 — Page Not Found | Hindara Labs</title>'));
 
-  // Sitemap XML must contain strictly the exact canonical URLs (zero redirects/duplicates)
   const sitemapXml = fs.readFileSync('public/sitemap.xml', 'utf-8');
   const sitemapLocs = Array.from(sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)).map((m) => m[1]);
   assert.deepEqual(sitemapLocs, canonicalUrls);
+
+  // Verify enhanced SEO structured schemas & hreflang internationalization
+  assert.ok(rawHtml.includes('hreflang="en-US"'));
+  assert.ok(rawHtml.includes('hreflang="en-GB"'));
+  assert.ok(rawHtml.includes('hreflang="x-default"'));
+  assert.ok(rawHtml.includes('"@type": "SearchAction"'));
+  assert.ok(rawHtml.includes('"@type": "OfferCatalog"'));
+  for (const cap of SERVICE_CAPABILITIES) {
+    assert.ok(rawHtml.includes(cap.title), `Expected service ${cap.title} in index.html OfferCatalog`);
+  }
+
+  const servicesHtml = applyRouteSeoToHtml(rawHtml, '/services');
+  const projectsHtml = applyRouteSeoToHtml(rawHtml, '/projects');
+  assert.ok(servicesHtml.includes('hreflang="en-US" href="https://hindaralabs.com/services"'));
+  assert.ok(servicesHtml.includes('"@type":"OfferCatalog"'));
+  assert.ok(projectsHtml.includes('"@type":"ItemList"'));
+
+  assert.equal(FOUNDER_PROFILE.lightLogoPath, '/assets/aistudio/Glossy_Lavender_Ribbon_Emblem_7b48ceec.png');
+  assert.equal(PARTNER_PLATFORMS.length, 8);
 });
 
+test('flagship products (TidyFlow, SlotWise, TidyAgent, TidySync) include verified logos, legal info, and schema links', () => {
+  const requiredIds = ['tidyflow', 'slotwise', 'tidyagent', 'tidysync'];
+  const rawHtml = fs.readFileSync('index.html', 'utf-8');
 
+  for (const id of requiredIds) {
+    const product = SAAS_VENTURES.find((v) => v.id === id);
+    assert.ok(product, `Missing product ${id}`);
+    const logoPath = product.logoPath;
+    assert.ok(logoPath && logoPath.startsWith('/images/products/'), `Missing logoPath for ${id}`);
+    assert.equal(
+      fs.existsSync(`public${logoPath}`),
+      true,
+      `Expected logo file on disk at public${logoPath}`
+    );
+    assert.ok(product.legalInfo?.entity, `Missing legal entity for ${id}`);
+    assert.ok(product.legalInfo?.copyright.includes('2026'), `Missing 2026 copyright for ${id}`);
+    assert.ok(rawHtml.includes(logoPath), `Expected ${logoPath} in index.html JSON-LD`);
+  }
+
+  const slotwise = SAAS_VENTURES.find((v) => v.id === 'slotwise');
+  const tidyAgent = SAAS_VENTURES.find((v) => v.id === 'tidyagent');
+  const tidySync = SAAS_VENTURES.find((v) => v.id === 'tidysync');
+  assert.equal(slotwise?.legalInfo?.privacyUrl, 'https://slotwise.hindaralabs.com/privacy');
+  assert.equal(tidyAgent?.legalInfo?.privacyUrl, 'https://agent.tidyflowapp.com/privacy');
+  assert.equal(tidySync?.legalInfo?.privacyUrl, 'https://sync.tidyflowapp.com/privacy');
+  assert.equal(fs.existsSync(`public${SAAS_VENTURES.find((v) => v.id === 'tidyflow')?.imagePath}`), true);
+  assert.equal(fs.existsSync(`public${slotwise?.imagePath}`), true);
+});
 

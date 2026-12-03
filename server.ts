@@ -12,6 +12,7 @@ import {
 } from '@google/genai';
 import {
   CLIENT_PROJECTS,
+  CONCEPT_SHOWCASES,
   ENGAGEMENT_TRACKS,
   FOUNDER_PROFILE,
   SAAS_VENTURES,
@@ -447,6 +448,11 @@ async function createServer() {
         `- [projectId=${proj.id}] ${proj.clientName} (${proj.industry}): ${proj.title}. Outcome: ${proj.outcomeMetric} (${proj.outcomeDetail})`
     ).join('\n');
 
+    const conceptContext = CONCEPT_SHOWCASES.map(
+      (c) =>
+        `- [CONCEPT DEMO ONLY: ${c.id}] ${c.name}: ${c.tagline} (${c.platforms}). ${c.summary}`
+    ).join('\n');
+
     const focusedVenture = body?.contextVentureId
       ? SAAS_VENTURES.find((v) => v.id === body.contextVentureId)
       : undefined;
@@ -489,10 +495,13 @@ ${capabilityContext}
 Featured Client Case Studies:
 ${caseStudyContext}
 
+Architectural Concept Showcases (Explicit Capability Demos — NOT Completed Client Work):
+${conceptContext}
+
 Agency Journal & Engineering Insights (https://hindaralabs.com/blog):
 ${blogContext}
 
-In-House Venture Lab Products:
+In-House Commercial SaaS Products:
 ${ventureContext}
 
 Hiring & Engagement Tracks:

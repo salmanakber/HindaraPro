@@ -1,5 +1,6 @@
 import {
   CLIENT_PROJECTS,
+  CONCEPT_SHOWCASES,
   ENGAGEMENT_TRACKS,
   FOUNDER_PROFILE,
   SAAS_VENTURES,
@@ -7,9 +8,12 @@ import {
   type AgencyTrustStandard,
   type ClientCaseStudy,
   type ClientProjectCategory,
+  type ConceptShowcase,
   type EngagementTrack,
   type MethodologyPhase,
   type SaaSVenture,
+  type ServiceCapability,
+  type ServiceCategory,
   type VentureCategory,
 } from '../data/portfolio.ts';
 
@@ -43,6 +47,30 @@ export interface HireScopeSummary {
   mailtoHref: string;
 }
 
+export type PortfolioShowcaseFilter = 'all' | 'live-products' | 'concepts';
+
+export interface UnifiedShowcaseItem {
+  id: string;
+  kind: 'live-product' | 'concept' | 'client-case';
+  isConcept: boolean;
+  index: string;
+  title: string;
+  subtitle: string;
+  badgeText: string;
+  summary: string;
+  platforms: string;
+  imagePath: string;
+  imageAlt: string;
+  logoPath?: string;
+  logoAlt?: string;
+  legalInfo?: SaaSVenture['legalInfo'];
+  liveUrl?: string;
+  secondaryUrl?: { label: string; href: string };
+  ventureRef?: SaaSVenture;
+  conceptRef?: ConceptShowcase;
+  caseRef?: ClientCaseStudy;
+}
+
 const TIMELINE_LABELS: Record<HireBriefInput['timeline'], string> = {
   immediate: 'Immediate Kickoff (This Week)',
   'next-month': 'Within 2–4 Weeks',
@@ -53,7 +81,7 @@ const BUDGET_LABELS: Record<HireBriefInput['budgetRange'], string> = {
   'under-5k': '$2,500 – $5,000 (Focused Sprint / Audit)',
   '5k-15k': '$5,000 – $15,000 (MVP / Shopify / Mobile Build)',
   '15k-plus': '$15,000+ (Full-Scale Multi-Tenant SaaS)',
-  retainer: 'Monthly Fractional CTO Retainer',
+  retainer: 'Monthly Dedicated Engineering Retainer',
 };
 
 export function filterVentures(
@@ -91,6 +119,100 @@ export function filterClientProjects(
 ): ClientCaseStudy[] {
   if (category === 'all') return projects;
   return projects.filter((project) => project.category === category);
+}
+
+export function filterServiceCapabilities(
+  capabilities: ServiceCapability[],
+  category: ServiceCategory
+): ServiceCapability[] {
+  if (category === 'all') return capabilities;
+  return capabilities.filter((cap) => cap.category === category);
+}
+
+export function buildUnifiedShowcaseItems(
+  ventures: SaaSVenture[] = SAAS_VENTURES,
+  concepts: ConceptShowcase[] = CONCEPT_SHOWCASES
+): UnifiedShowcaseItem[] {
+  const orderedVentures = [...ventures].sort((a, b) => {
+    if (a.id === 'tidyflow') return -1;
+    if (b.id === 'tidyflow') return 1;
+    if (a.id === 'slotwise') return -1;
+    if (b.id === 'slotwise') return 1;
+    return 0;
+  });
+
+  const liveItems: UnifiedShowcaseItem[] = orderedVentures.map((v) => ({
+    id: v.id,
+    kind: 'live-product',
+    isConcept: false,
+    index: v.index,
+    title: v.name,
+    subtitle: v.tagline,
+    badgeText: v.categoryLabel,
+    summary: v.summary,
+    platforms: v.platforms,
+    imagePath: v.imagePath,
+    imageAlt: v.imageAlt,
+    logoPath: v.logoPath,
+    logoAlt: v.logoAlt,
+    legalInfo: v.legalInfo,
+    liveUrl: v.url,
+    secondaryUrl: v.secondaryUrl,
+    ventureRef: v,
+  }));
+
+  const conceptItems: UnifiedShowcaseItem[] = concepts.map((c) => ({
+    id: c.id,
+    kind: 'concept',
+    isConcept: true,
+    index: c.index,
+    title: c.name,
+    subtitle: c.tagline,
+    badgeText: c.statusLabel,
+    summary: c.summary,
+    platforms: c.platforms,
+    imagePath: c.imagePath,
+    imageAlt: c.imageAlt,
+    conceptRef: c,
+  }));
+
+  // Interleave flagship live products (TidyFlow, SlotWise) with concept capability showcases in default "All" view
+  const mixed: UnifiedShowcaseItem[] = [];
+  if (liveItems[0]) mixed.push(liveItems[0]);
+  if (liveItems[1]) mixed.push(liveItems[1]);
+  if (conceptItems[0]) mixed.push(conceptItems[0]);
+  if (conceptItems[1]) mixed.push(conceptItems[1]);
+  if (liveItems[2]) mixed.push(liveItems[2]);
+  if (conceptItems[2]) mixed.push(conceptItems[2]);
+  for (const rem of liveItems.slice(3)) {
+    mixed.push(rem);
+  }
+  return mixed;
+}
+
+export function filterShowcaseItems(
+  items: UnifiedShowcaseItem[],
+  filter: PortfolioShowcaseFilter
+): UnifiedShowcaseItem[] {
+  if (filter === 'live-products') {
+    return items.filter((item) => !item.isConcept);
+  }
+  if (filter === 'concepts') {
+    return items.filter((item) => item.isConcept);
+  }
+  return items;
+}
+
+export function stepCarouselIndex(
+  currentIndex: number,
+  total: number,
+  direction: 'prev' | 'next'
+): number {
+  if (total <= 0) return 0;
+  if (direction === 'next') {
+    return (currentIndex + 1) % total;
+  }
+  return (currentIndex - 1 + total) % total;
 }
 
 export function getMethodologyPhase(
@@ -225,10 +347,10 @@ export interface ScopeRecommendation {
 }
 
 const SURFACE_LABELS: Record<BuildSurface, string> = {
-  'web-saas': 'Custom Web App / SaaS',
+  'web-saas': 'Custom Web App / SaaS Platform',
   'mobile-app': 'iOS & Android Mobile App',
-  'shopify-app': 'Shopify / E-Commerce System',
-  'ai-agent': 'AI Chatbot & Workflow Automation',
+  'shopify-app': 'API Integrations / Shopify Commerce',
+  'ai-agent': 'AI Agent, RAG & Chatbot Solution',
 };
 
 export function recommendEngagementScope(
@@ -245,7 +367,7 @@ export function recommendEngagementScope(
       estimatedWeeks: 'Ongoing Weekly Sprints',
       suggestedTimeline: 'immediate',
       suggestedBudgetRange: 'retainer',
-      architectureFocus: `Dedicated full-stack engineering, performance refactoring, and delivery acceleration for ${surfaceText}.`,
+      architectureFocus: `Dedicated full-stack engineering, AI modernization, and delivery acceleration for ${surfaceText}.`,
       prefillGoalsText: `Looking for a dedicated Hindara Labs engineering squad on an existing ${surfaceText} product. Key priorities: stabilizing architecture, shipping core roadmap milestones, and improving reliability.`,
     };
   }
@@ -257,7 +379,7 @@ export function recommendEngagementScope(
   if (isPureMobileOrShopify && activeSurfaces.length <= 2) {
     return {
       trackId: 'mobile-shopify',
-      trackTitle: 'Mobile, E-Commerce & AI Build',
+      trackTitle: 'Mobile, Chatbot & API Integration Build',
       estimatedWeeks: '3–6 Weeks Fixed Scope',
       suggestedTimeline: 'next-month',
       suggestedBudgetRange: '5k-15k',
@@ -269,11 +391,11 @@ export function recommendEngagementScope(
   const multiSurface = activeSurfaces.length >= 2;
   return {
     trackId: 'mvp-build',
-    trackTitle: '0 → 1 SaaS Product Build',
+    trackTitle: '0 → 1 SaaS & AI Product Build',
     estimatedWeeks: multiSurface ? '6–8 Weeks Multi-Surface' : '4–6 Weeks Core Launch',
     suggestedTimeline: 'next-month',
     suggestedBudgetRange: multiSurface ? '15k-plus' : '5k-15k',
-    architectureFocus: `Full-lifecycle schema, multi-tenant auth, billing, and production launch covering ${surfaceText}.`,
+    architectureFocus: `Full-lifecycle schema, multi-tenant auth, billing, UI/UX system, and production launch covering ${surfaceText}.`,
     prefillGoalsText: `Launching a ${surfaceText} product (${stage === 'integrations' ? 'with third-party accounting/CRM/webhook integrations' : 'from blueprint to live paying customers'}). Looking for end-to-end architecture and production delivery.`,
   };
 }
@@ -422,7 +544,7 @@ export function buildVentureSpotlightAction(
   const summary =
     typeof comparisonSummary === 'string' && comparisonSummary.trim().length > 0
       ? sanitizeFounderAliasText(comparisonSummary.trim().slice(0, 320))
-      : `Live Hindara Labs software owned by ${FOUNDER_PROFILE.primaryName}.`;
+      : `Live Hindara Labs software engineered by our team.`;
 
   return {
     type: 'venture_spotlight',
@@ -579,7 +701,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Auto-Detect (Any Language)',
     englishName: 'Auto-Detect',
     isRtl: false,
-    welcomeMessage: `Welcome to Hindara Labs. Ask our team in any language about custom web, mobile, e-commerce, cloud, or AI software development, inspect featured client case studies, or draft a project brief.`,
+    welcomeMessage: `Welcome to Hindara Labs. Ask our team about custom AI agents, conversational chatbots, SaaS platforms, iOS & Android apps, UI/UX design, API integrations, or draft a project brief.`,
     inputPlaceholder: 'Ask in any language (English, Español, Français, Deutsch...)',
   },
   {
@@ -587,15 +709,15 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'English',
     englishName: 'English',
     isRtl: false,
-    welcomeMessage: `Welcome to Hindara Labs. Ask about custom web & SaaS engineering, mobile apps (iOS, Android, React Native, Flutter), Shopify Plus & e-commerce builds, AI systems, or draft a project brief for our team.`,
-    inputPlaceholder: 'Ask about web, mobile, Shopify, AI services, or hiring our team...',
+    welcomeMessage: `Welcome to Hindara Labs. Ask about AI agents, chatbots, custom web & SaaS engineering, mobile apps (iOS & Android), UI/UX design, or draft a project brief for our team.`,
+    inputPlaceholder: 'Ask about AI agents, mobile apps, SaaS, APIs, or hiring our team...',
   },
   {
     code: 'ur',
     nativeLabel: 'اردو (Urdu)',
     englishName: 'Urdu',
     isRtl: true,
-    welcomeMessage: `ہندارا لیبز (Hindara Labs) میں خوش آمدید۔ آپ ہماری ٹیم سے ویب، موبائل ایپس، Shopify Plus، کلاؤڈ اور AI سافٹ ویئر ڈویلپمنٹ، کلائنٹ کیس اسٹڈیز، یا نیا پروجیکٹ بریف تیار کرنے کے بارے میں اردو میں بات کر سکتے ہیں۔`,
+    welcomeMessage: `ہندارا لیبز (Hindara Labs) میں خوش آمدید۔ آپ ہماری ٹیم سے AI ایجنٹس، چیٹ بوٹس، موبائل ایپس، کسٹم سافٹ ویئر، یا نیا پروجیکٹ بریف تیار کرنے کے بارے میں اردو میں بات کر سکتے ہیں۔`,
     inputPlaceholder: 'اردو میں اپنا سوال یا پروجیکٹ کی تفصیل لکھیں...',
   },
   {
@@ -603,7 +725,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'العربية (Arabic)',
     englishName: 'Arabic',
     isRtl: true,
-    welcomeMessage: `مرحبًا بكم في Hindara Labs. اسأل فريقنا باللغة العربية عن تطوير مواقع الويب وتطبيقات الجوال ومتاجر Shopify والذكاء الاصطناعي، أو قم بإعداد ملخص مشروعك الآن.`,
+    welcomeMessage: `مرحبًا بكم في Hindara Labs. اسأل فريقنا باللغة العربية عن وكلاء الذكاء الاصطناعي وتطبيقات الجوال ومنصات SaaS، أو قم بإعداد ملخص مشروعك الآن.`,
     inputPlaceholder: 'اكتب سؤالك أو تفاصيل مشروعك بالعربية...',
   },
   {
@@ -611,7 +733,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Español',
     englishName: 'Spanish',
     isRtl: false,
-    welcomeMessage: `Bienvenido a Hindara Labs. Pregunta a nuestro equipo en español sobre desarrollo web, apps móviles, tiendas Shopify y Webflow, soluciones de IA o prepara un brief para tu proyecto.`,
+    welcomeMessage: `Bienvenido a Hindara Labs. Pregunta a nuestro equipo en español sobre agentes de IA, chatbots, desarrollo web y SaaS, apps móviles iOS y Android o prepara un brief para tu proyecto.`,
     inputPlaceholder: 'Escribe tu consulta en español...',
   },
   {
@@ -619,7 +741,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Français',
     englishName: 'French',
     isRtl: false,
-    welcomeMessage: `Bienvenue chez Hindara Labs. Posez vos questions en français à notre équipe sur le développement web, mobile, Shopify Plus, l'IA ou préparez un cahier des charges pour votre produit.`,
+    welcomeMessage: `Bienvenue chez Hindara Labs. Posez vos questions en français à notre équipe sur l'IA, les agents autonomes, les applications mobiles, le SaaS ou préparez un cahier des charges.`,
     inputPlaceholder: 'Posez votre question en français...',
   },
   {
@@ -627,7 +749,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'Deutsch',
     englishName: 'German',
     isRtl: false,
-    welcomeMessage: `Willkommen bei Hindara Labs. Fragen Sie unser Team auf Deutsch nach individueller Web-, Mobile-, Shopify- und KI-Entwicklung oder erstellen Sie direkt ein Projekt-Briefing.`,
+    welcomeMessage: `Willkommen bei Hindara Labs. Fragen Sie unser Team auf Deutsch nach KI-Agenten, Chatbots, individueller Web-, Mobile- und SaaS-Entwicklung oder erstellen Sie direkt ein Projekt-Briefing.`,
     inputPlaceholder: 'Stellen Sie Ihre Frage auf Deutsch...',
   },
   {
@@ -635,7 +757,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: 'हिन्दी (Hindi)',
     englishName: 'Hindi',
     isRtl: false,
-    welcomeMessage: `Hindara Labs में आपका स्वागत है। हमारी टीम से कस्टम वेब, मोबाइल ऐप्स, Shopify ई-कॉमर्स, क्लाउड और AI सॉफ्टवेयर डेवलपमेंट या नए प्रोजेक्ट ब्रीफ के बारे में हिन्दी में पूछें।`,
+    welcomeMessage: `Hindara Labs में आपका स्वागत है। हमारी टीम से AI एजेंट्स, कस्टम वेब, मोबाइल ऐप्स, SaaS और API इंटीग्रेशन या नए प्रोजेक्ट ब्रीफ के बारे में हिन्दी में पूछें।`,
     inputPlaceholder: 'हिन्दी में अपना प्रश्न या प्रोजेक्ट विवरण लिखें...',
   },
   {
@@ -643,7 +765,7 @@ export const ASSISTANT_LANGUAGES: AssistantLanguageOption[] = [
     nativeLabel: '中文 (Chinese)',
     englishName: 'Chinese',
     isRtl: false,
-    welcomeMessage: `欢迎来到 Hindara Labs。您可以用中文向我们的团队咨询定制 Web 与 SaaS 开发、移动端应用、Shopify Plus 电商方案、AI 系统集成或项目合作需求。`,
+    welcomeMessage: `欢迎来到 Hindara Labs。您可以用中文向我们的团队咨询企业 AI 智能体、SaaS 平台研发、iOS/Android 移动应用或系统 API 集成合作需求。`,
     inputPlaceholder: '请用中文输入您的项目需求或问题...',
   },
 ];
@@ -653,13 +775,13 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
 > = {
   ur: {
     advisor: [
-      'Hindara Labs کی ٹیم کن ٹیکنالوجیز میں ویب اور موبائل ایپس بناتی ہے؟',
+      'Hindara Labs کی ٹیم AI ایجنٹس، ویب اور موبائل ایپس کن ٹیکنالوجیز میں بناتی ہے؟',
       'Webflow، Wix یا Shopify اسٹور پر TidyAgent کیسے کام کرتا ہے؟',
-      'نئے سافٹ ویئر یا ای کامرس پروجیکٹ کے لیے Hindara Labs کی ٹیم کو کیسے ہائر کریں؟',
+      'نئے سافٹ ویئر یا AI پروجیکٹ کے لیے Hindara Labs کی ٹیم کو کیسے ہائر کریں؟',
     ],
     architect: [
-      'اگلے ماہ لانچ کے لیے Shopify وارنٹی ایپ اور موبائل ایپ کا اسکوپ بتائیں',
-      'کستم B2B ویب پلیٹ فارم اور Python/Node.js بیک اینڈ کا تخمینہ لگائیں',
+      'اگلے ماہ لانچ کے لیے AI ایجنٹ اور موبائل ایپ کا اسکوپ بتائیں',
+      'کسٹم B2B SaaS پلیٹ فارم اور Python/Node.js بیک اینڈ کا تخمینہ لگائیں',
       'StockSentry اور AfterSale OS کا موازنہ کریں',
     ],
     'brief-builder': [
@@ -670,7 +792,7 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
   },
   ar: {
     advisor: [
-      'ما هي التقنيات التي يستخدمها فريق Hindara Labs في تطوير الويب والجوال؟',
+      'ما هي التقنيات التي يستخدمها فريق Hindara Labs في تطوير الذكاء الاصطناعي والويب والجوال؟',
       'كيف يعمل TidyAgent على مواقع Webflow و Wix و Shopify؟',
       'كيف يمكنني التعاقد مع فريق Hindara Labs لتطوير منصة رقمية؟',
     ],
@@ -687,14 +809,14 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
   },
   es: {
     advisor: [
-      '¿Qué tecnologías web, móviles y backend domina el equipo de Hindara Labs?',
+      '¿Qué servicios de IA, apps móviles iOS/Android y desarrollo SaaS ofrece Hindara Labs?',
       '¿Cómo funciona TidyAgent en tiendas Webflow, Wix y Shopify?',
       '¿Cómo puedo contratar al equipo de Hindara Labs para un nuevo producto?',
     ],
     architect: [
-      'Calcula el alcance de un portal Shopify con app móvil iOS y Android',
+      'Calcula el alcance de un portal SaaS con app móvil iOS y Android',
       'Compara la arquitectura de StockSentry frente a AfterSale OS',
-      'Estima una plataforma web con Python, Node.js y automatización IA',
+      'Estima una plataforma web con agentes de IA y automatización',
     ],
     'brief-builder': [
       'Prepara un Hire Brief para lanzar un producto digital el próximo mes',
@@ -704,12 +826,12 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
   },
   fr: {
     advisor: [
-      'Quelles technologies web, mobiles et cloud maîtrise Hindara Labs ?',
+      'Quelles technologies IA, web, mobiles et API maîtrise Hindara Labs ?',
       'Comment TidyAgent fonctionne sur Webflow, Wix et Shopify ?',
       'Comment collaborer avec l’équipe Hindara Labs pour un projet digital ?',
     ],
     architect: [
-      'Estimez une plateforme Shopify avec application mobile iOS & Android',
+      'Estimez une plateforme SaaS avec application mobile iOS & Android',
       'Comparez StockSentry et AfterSale OS',
     ],
     'brief-builder': [
@@ -719,12 +841,12 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
   },
   de: {
     advisor: [
-      'Welche Web-, Mobile- und Backend-Stacks entwickelt das Hindara Labs Team?',
+      'Welche KI-, Web-, Mobile- und SaaS-Stacks entwickelt das Hindara Labs Team?',
       'Wie funktioniert TidyAgent für Webflow-, Wix- & Shopify-Stores?',
       'Wie kann ich das Hindara Labs Team für ein Softwareprojekt beauftragen?',
     ],
     architect: [
-      'Umfang für eine Shopify-Plattform mit iOS/Android-App schätzen',
+      'Umfang für eine SaaS-Plattform mit iOS/Android-App schätzen',
       'Vergleiche StockSentry und AfterSale OS',
     ],
     'brief-builder': [
@@ -734,7 +856,7 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
   },
   hi: {
     advisor: [
-      'Hindara Labs की टीम वेब, मोबाइल और क्लाउड डेवलपमेंट में किन टेक स्टैक पर काम करती है?',
+      'Hindara Labs की टीम AI एजेंट्स, वेब, मोबाइल और SaaS डेवलपमेंट में किन टेक स्टैक पर काम करती है?',
       'Webflow, Wix और Shopify स्टोर के लिए TidyAgent चैटबॉट कैसे काम करता है?',
       'नए सॉफ्टवेयर प्रोजेक्ट के लिए Hindara Labs टीम को कैसे हायर करें?',
     ],
@@ -749,12 +871,12 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
   },
   zh: {
     advisor: [
-      'Hindara Labs 团队支持哪些 Web、移动端与后端开发技术栈？',
+      'Hindara Labs 团队支持哪些 AI 智能体、Web、移动端与 SaaS 技术栈？',
       'TidyAgent 如何嵌入 Webflow、Wix 和 Shopify 商店网站？',
-      '如何聘请 Hindara Labs 团队开发定制软件或电商平台？',
+      '如何聘请 Hindara Labs 团队开发定制软件或 AI 平台？',
     ],
     architect: [
-      '评估一个 Shopify 售后门户与 iOS/Android 移动端的开发范围',
+      '评估一个企业 AI 门户与 iOS/Android 移动端的开发范围',
       '对比 StockSentry 与 AfterSale OS 的架构设计',
     ],
     'brief-builder': [
@@ -766,20 +888,20 @@ const STARTER_PROMPTS_BY_LANG_AND_MODE: Partial<
 
 const ENGLISH_STARTER_PROMPTS: Record<AssistantMode, string[]> = {
   advisor: [
-    'What web, mobile, e-commerce, and backend stacks does Hindara Labs build with?',
+    'What AI, SaaS, mobile, and API development services does Hindara Labs deliver?',
     'How does TidyAgent AI chatbot work on Webflow, Wix & Shopify?',
-    'Show featured client portfolio case studies & results',
-    'How can we hire the Hindara Labs team for a new software product?',
+    'Show featured client portfolio case studies & live SaaS products',
+    'How can we partner with the Hindara Labs team for a new product build?',
   ],
   architect: [
-    'Scope a custom Shopify Plus portal paired with an iOS & Android mobile app',
-    'Recommend an architecture for a Python / Node.js web platform with AI automation',
+    'Scope an autonomous AI agent platform paired with an iOS & Android mobile app',
+    'Recommend an architecture for a custom RAG assistant with CRM & ERP integrations',
     'Estimate a 0→1 multi-tenant SaaS or marketplace product launch',
     'Compare StockSentry vs AfterSale OS architecture',
   ],
   'brief-builder': [
-    'Prepare a Project Brief for a 0→1 web or mobile product launching next month',
-    'Draft a mobile app & Shopify Plus integration brief ($5k–$15k)',
+    'Prepare a Project Brief for a 0→1 AI or SaaS product launching next month',
+    'Draft a mobile app & API integration brief ($5k–$15k)',
     'Set up an inquiry for a dedicated engineering squad retainer',
     'I want to send a project brief to the Hindara Labs team now',
   ],

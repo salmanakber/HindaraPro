@@ -2,29 +2,28 @@ import { useEffect, useState } from 'react';
 import {
   SAAS_VENTURES,
   type ClientCaseStudy,
+  type ConceptShowcase,
   type SaaSVenture,
+  type ServiceCapability,
 } from './data/portfolio';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { PortfolioSection } from './components/PortfolioSection';
-import { StudioCraftSection } from './components/StudioCraftSection';
-import { ClientShowcaseSection } from './components/ClientShowcaseSection';
 import { FounderSection } from './components/FounderSection';
-import { ReviewsSection } from './components/ReviewsSection';
 import {
   CapabilitiesSection,
   HireBriefSection,
   type ExternalBriefDraft,
 } from './components/HireMeSection';
-import { MethodologySection } from './components/MethodologySection';
+import { PortfolioSection } from './components/PortfolioSection';
 import { AgencyTrustSection } from './components/AgencyTrustSection';
+import { MethodologySection } from './components/MethodologySection';
 import {
   BlogArchivePage,
   BlogPostReaderPage,
   InsightsPreviewSection,
 } from './components/BlogSectionAndPages';
 import { FaqSection, SiteFooter } from './components/FaqAndFooter';
-import { VentureModal } from './components/VentureModal';
+import { ConceptModal, VentureModal } from './components/VentureModal';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { PrivacyPolicyPage, TermsOfServicePage } from './components/LegalPages';
 import {
@@ -36,12 +35,15 @@ import {
   buildBlogIndexJsonLd,
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
+  buildProjectsItemListJsonLd,
+  buildServicesCatalogJsonLd,
   isKnownStudioRoute,
   normalizeRoute,
   resolveRouteSeo,
   type StudioRoute,
 } from './data/seoRoutes';
 import { StudioChatbot } from './components/StudioChatbot';
+import { ScrollBodyEffects, ScrollReveal } from './components/ScrollReveal';
 import type { BuildSurface, HireBriefInput, ProjectStage } from './utils/portfolioLogic';
 
 function upsertMeta(selector: string, content: string) {
@@ -59,6 +61,7 @@ export default function App() {
     () => !isKnownStudioRoute(window.location.pathname)
   );
   const [selectedVenture, setSelectedVenture] = useState<SaaSVenture | null>(null);
+  const [selectedConcept, setSelectedConcept] = useState<ConceptShowcase | null>(null);
   const [selectedProject, setSelectedProject] = useState<ClientCaseStudy | null>(null);
   const [externalBriefDraft, setExternalBriefDraft] = useState<ExternalBriefDraft | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -122,6 +125,17 @@ export default function App() {
     }
     canonicalEl.setAttribute('href', meta.canonicalUrl);
 
+    for (const hreflang of ['en-US', 'en-GB', 'en', 'x-default']) {
+      let altEl = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`);
+      if (!altEl) {
+        altEl = document.createElement('link');
+        altEl.setAttribute('rel', 'alternate');
+        altEl.setAttribute('hreflang', hreflang);
+        document.head.appendChild(altEl);
+      }
+      altEl.setAttribute('href', meta.canonicalUrl);
+    }
+
     let breadcrumbScript = document.getElementById('route-breadcrumb-ld');
     if (!breadcrumbScript) {
       breadcrumbScript = document.createElement('script');
@@ -131,19 +145,27 @@ export default function App() {
     }
     breadcrumbScript.textContent = buildBreadcrumbJsonLd(route);
 
-    const articleJsonLd =
-      route === '/blog' ? buildBlogIndexJsonLd() : buildBlogPostingJsonLd(route);
-    let articleScript = document.getElementById('route-article-ld');
-    if (articleJsonLd) {
-      if (!articleScript) {
-        articleScript = document.createElement('script');
-        articleScript.id = 'route-article-ld';
-        articleScript.setAttribute('type', 'application/ld+json');
-        document.head.appendChild(articleScript);
+    const routeJsonLd =
+      route === '/blog'
+        ? buildBlogIndexJsonLd()
+        : route.startsWith('/blog/')
+          ? buildBlogPostingJsonLd(route)
+          : route === '/services'
+            ? buildServicesCatalogJsonLd()
+            : route === '/projects'
+              ? buildProjectsItemListJsonLd()
+              : null;
+    let routeScript = document.getElementById('route-article-ld');
+    if (routeJsonLd) {
+      if (!routeScript) {
+        routeScript = document.createElement('script');
+        routeScript.id = 'route-article-ld';
+        routeScript.setAttribute('type', 'application/ld+json');
+        document.head.appendChild(routeScript);
       }
-      articleScript.textContent = articleJsonLd;
-    } else if (articleScript) {
-      articleScript.remove();
+      routeScript.textContent = routeJsonLd;
+    } else if (routeScript) {
+      routeScript.remove();
     }
   }, [route, isNotFound]);
 
@@ -204,6 +226,35 @@ export default function App() {
     handleJumpToHire();
   };
 
+  const handleSelectService = (service: ServiceCapability) => {
+    const trackId =
+      service.recommendedSurface === 'mobile-app' || service.recommendedSurface === 'shopify-app'
+        ? 'mobile-shopify'
+        : 'mvp-build';
+    handleApplyBriefDraft({
+      surfaces: [service.recommendedSurface],
+      stage: 'idea-mvp',
+      draft: {
+        trackId,
+        projectGoals: `Looking to partner with Hindara Labs on ${service.title} (${service.stack}).`,
+      },
+    });
+  };
+
+  const handleScopeConcept = (concept: ConceptShowcase) => {
+    setSelectedConcept(null);
+    const trackId =
+      concept.recommendedSurface === 'mobile-app' ? 'mobile-shopify' : 'mvp-build';
+    handleApplyBriefDraft({
+      surfaces: [concept.recommendedSurface],
+      stage: 'idea-mvp',
+      draft: {
+        trackId,
+        projectGoals: `Interested in building an architecture inspired by the ${concept.name} concept (${concept.tagline}).`,
+      },
+    });
+  };
+
   const handleRequestSimilarProject = (project: ClientCaseStudy) => {
     setSelectedProject(null);
     handleApplyBriefDraft({
@@ -219,19 +270,20 @@ export default function App() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#faf9f6] text-[#111015]">
+    <div className="min-h-screen bg-white text-[#16122B]">
+      <ScrollBodyEffects />
       <Navbar currentPath={route} onNavigate={navigate} />
       <main>
         {isNotFound ? (
           <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-start justify-center px-6 py-24">
-            <p className="font-mono text-xs font-semibold tracking-widest text-violet-700 uppercase">
+            <p className="font-mono text-xs font-semibold tracking-widest text-[#6E46F4] uppercase">
               Error 404
             </p>
-            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#111015] sm:text-5xl">
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#16122B] sm:text-5xl">
               Page not found
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#524c66]">
-              The URL you requested is not an active Hindara Labs page. Explore our client work, agency services, or engineering journal below.
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#5B5572]">
+              The URL you requested is not an active Hindara Labs page. Explore our client work, agency services, or technical insights below.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -240,7 +292,7 @@ export default function App() {
                   e.preventDefault();
                   navigate('/');
                 }}
-                className="inline-flex items-center rounded-xl bg-[#111015] px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-800"
+                className="inline-flex items-center rounded-full bg-[#6E46F4] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#5832DC]"
               >
                 Return to Homepage
               </a>
@@ -250,7 +302,7 @@ export default function App() {
                   e.preventDefault();
                   navigate('/projects');
                 }}
-                className="inline-flex items-center rounded-xl border border-[#e2ddf0] bg-white px-5 py-3 text-sm font-semibold text-[#111015] transition hover:border-violet-400"
+                className="inline-flex items-center rounded-full border border-[#DFDAEE] bg-white px-5 py-3 text-sm font-semibold text-[#16122B] transition hover:border-[#6E46F4]"
               >
                 View Client Work
               </a>
@@ -260,7 +312,7 @@ export default function App() {
                   e.preventDefault();
                   navigate('/services');
                 }}
-                className="inline-flex items-center rounded-xl border border-[#e2ddf0] bg-white px-5 py-3 text-sm font-semibold text-[#111015] transition hover:border-violet-400"
+                className="inline-flex items-center rounded-full border border-[#DFDAEE] bg-white px-5 py-3 text-sm font-semibold text-[#16122B] transition hover:border-[#6E46F4]"
               >
                 Explore Services
               </a>
@@ -270,6 +322,7 @@ export default function App() {
           <ProjectsArchivePage
             onNavigate={navigate}
             onSelectVenture={setSelectedVenture}
+            onSelectConcept={setSelectedConcept}
             onInspectProject={setSelectedProject}
           />
         ) : route === '/about' ? (
@@ -287,31 +340,48 @@ export default function App() {
         ) : (
           <>
             <Hero onNavigate={navigate} />
-            <ClientShowcaseSection
-              onInspectProject={setSelectedProject}
-              onNavigate={navigate}
-            />
-            <CapabilitiesSection onNavigate={navigate} />
-            <MethodologySection
-              onStartDiscovery={() =>
-                handleApplyBriefDraft({
-                  draft: {
-                    trackId: 'mvp-build',
-                    timeline: 'immediate',
-                  },
-                  surfaces: ['web-saas'],
-                  stage: 'idea-mvp',
-                })
-              }
-            />
-            <StudioCraftSection onNavigate={navigate} />
-            <InsightsPreviewSection onNavigate={navigate} />
-            <PortfolioSection onSelectVenture={setSelectedVenture} />
-            <FounderSection onNavigate={navigate} />
-            <ReviewsSection />
-            <AgencyTrustSection onStartBriefWithTrust={handleJumpToHire} />
-            <HireBriefSection externalBriefDraft={externalBriefDraft} />
-            <FaqSection />
+            <ScrollReveal>
+              <FounderSection onNavigate={navigate} />
+            </ScrollReveal>
+            <ScrollReveal>
+              <CapabilitiesSection
+                onNavigate={navigate}
+                onSelectService={handleSelectService}
+              />
+            </ScrollReveal>
+            <ScrollReveal>
+              <PortfolioSection
+                onSelectVenture={setSelectedVenture}
+                onSelectConcept={setSelectedConcept}
+                onNavigate={navigate}
+              />
+            </ScrollReveal>
+            <ScrollReveal>
+              <AgencyTrustSection onStartBriefWithTrust={handleJumpToHire} />
+            </ScrollReveal>
+            <ScrollReveal>
+              <MethodologySection
+                onStartDiscovery={() =>
+                  handleApplyBriefDraft({
+                    draft: {
+                      trackId: 'mvp-build',
+                      timeline: 'immediate',
+                    },
+                    surfaces: ['web-saas'],
+                    stage: 'idea-mvp',
+                  })
+                }
+              />
+            </ScrollReveal>
+            <ScrollReveal>
+              <InsightsPreviewSection onNavigate={navigate} />
+            </ScrollReveal>
+            <ScrollReveal>
+              <HireBriefSection externalBriefDraft={externalBriefDraft} />
+            </ScrollReveal>
+            <ScrollReveal>
+              <FaqSection />
+            </ScrollReveal>
           </>
         )}
       </main>
@@ -326,6 +396,11 @@ export default function App() {
             venture.id
           );
         }}
+      />
+      <ConceptModal
+        concept={selectedConcept}
+        onClose={() => setSelectedConcept(null)}
+        onScopeConcept={handleScopeConcept}
       />
       <CaseStudyModal
         project={selectedProject}

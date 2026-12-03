@@ -1,5 +1,26 @@
 export type VentureCategory = 'all' | 'operations-ai' | 'ecommerce-shopify' | 'scheduling';
 export type ClientProjectCategory = 'all' | 'shopify-commerce' | 'healthtech-mobile' | 'b2b-saas';
+export type ServiceCategory = 'all' | 'ai-automation' | 'apps-saas' | 'design-systems';
+export type ServiceIconKey =
+  | 'sparkles'
+  | 'bot'
+  | 'message'
+  | 'smartphone'
+  | 'globe'
+  | 'layers'
+  | 'code'
+  | 'palette'
+  | 'plug';
+
+export interface ProductLegalInfo {
+  entity: string;
+  copyright: string;
+  contactEmail?: string;
+  contactUrl?: string;
+  privacyUrl?: string;
+  termsUrl?: string;
+  notes: string;
+}
 
 export interface SaaSVenture {
   id: string;
@@ -19,6 +40,27 @@ export interface SaaSVenture {
   capabilities: string[];
   architectureHighlights: string[];
   previewVariant: 'tidyflow' | 'tidyagent' | 'tidysync' | 'stocksentry' | 'aftersale' | 'slotwise';
+  imagePath: string;
+  imageAlt: string;
+  logoPath?: string;
+  logoAlt?: string;
+  legalInfo?: ProductLegalInfo;
+}
+
+export interface ConceptShowcase {
+  id: string;
+  index: string;
+  name: string;
+  tagline: string;
+  statusLabel: 'Concept Showcase · Capability Demo';
+  isConcept: true;
+  category: Exclude<ServiceCategory, 'all'>;
+  categoryLabel: string;
+  platforms: string;
+  summary: string;
+  capabilities: string[];
+  architectureHighlights: string[];
+  recommendedSurface: 'web-saas' | 'mobile-app' | 'shopify-app' | 'ai-agent';
   imagePath: string;
   imageAlt: string;
 }
@@ -82,7 +124,12 @@ export interface AchievementItem {
 }
 
 export interface ServiceCapability {
+  id: string;
   index: string;
+  category: Exclude<ServiceCategory, 'all'>;
+  categoryLabel: string;
+  iconKey: ServiceIconKey;
+  recommendedSurface: 'web-saas' | 'mobile-app' | 'shopify-app' | 'ai-agent';
   title: string;
   description: string;
   stack: string;
@@ -142,40 +189,53 @@ export const FOUNDER_PROFILE = {
   domain: 'https://hindaralabs.com',
   portraitPath: '/images/suleman-khan-portrait.png',
   logoPath: '/images/hindara-labs-logo.png',
-  heroStudioImagePath: '/src/assets/images/hero_digital_agency_studio_1795680784450.jpg',
+  lightLogoPath: '/assets/aistudio/Glossy_Lavender_Ribbon_Emblem_7b48ceec.png',
+  heroStudioImagePath: '/src/assets/images/hero_agency_showcase_1796209724731.jpg',
   heroStudioImageAlt:
-    'Sunlit Hindara Labs digital product and engineering agency conference studio with ultrawide design system architecture monitor',
+    'Hindara Labs international keynote showcase displaying AI agent orchestration, SaaS platforms, and multi-device digital product interfaces',
+  aboutTeamImagePath: '/src/assets/images/about_studio_team_warm_1796281725688.jpg',
+  aboutTeamImageAlt:
+    'Hindara Labs senior software engineers and product designers smiling and reviewing product wireframes around a sunlit studio table',
+  supportCollabImagePath: '/src/assets/images/support_squad_collab_warm_1796281725524.jpg',
+  supportCollabImageAlt:
+    'Hindara Labs engineering specialists collaborating over a live product architecture review in a modern daylight workspace',
   studioDeskImagePath: '/src/assets/images/studio_architecture_desk_1795070961032.jpg',
   studioDeskImageAlt:
-    'Sunlit Hindara Labs engineering workspace with dual-screen architecture diagrams, product interfaces, and workstation on an oak desk',
+    'Hindara Labs engineering studio workstation displaying cloud topology, SaaS interfaces, and mobile builds',
   bioLead:
-    'Hindara Labs is a full-service digital product and software development agency founded by Suleman Khan—bringing together web engineers, mobile developers, e-commerce specialists, cloud architects, and product designers under one roof.',
+    'Hindara Labs is a full-service AI, SaaS, mobile application, and custom software engineering agency partnering with startups, growth companies, and enterprise product teams worldwide.',
   bioExtended:
-    'Whether a company needs a custom web application, a high-converting Shopify Plus or WooCommerce storefront, native or cross-platform mobile apps, scalable backend APIs, or AI workflow automation, our engineering team chooses the right stack for the business. Alongside client work, Hindara Labs also builds and operates its own venture lab software products.',
+    'Our senior multidisciplinary team combines AI agents and retrieval pipelines, full-stack web architecture, native iOS and Android mobility, UI/UX design systems, and mission-critical API integrations under one roof. Alongside bespoke client delivery across industries, we design and maintain proprietary software platforms including TidyFlow, SlotWise, TidyAgent, and TidySync.',
+  founderNote: {
+    name: 'Suleman Khan',
+    title: 'Founder & Principal Architect',
+    summary:
+      'Founded Hindara Labs to bridge senior software craftsmanship with accountable agency delivery—pairing architectural leadership across AI, web, mobile, and SaaS systems with weekly production releases.',
+  },
   achievements: [
     {
       metric: '40+',
-      label: 'Client Platforms & Storefronts',
+      label: 'Client Builds & Live Systems',
       detail:
-        'Shipped across custom web applications, headless Shopify Plus stores, FinTech portals, HealthTech apps, and B2B operations.',
+        'Enterprise AI agents, multi-tenant SaaS products, native mobile apps, and headless commerce architectures shipped for growth-stage and enterprise teams.',
+    },
+    {
+      metric: '6+',
+      label: 'Commercial SaaS Products',
+      detail:
+        'Real-world software platforms engineered and operated by Hindara Labs—including TidyFlow, SlotWise, TidyAgent, and TidySync.',
     },
     {
       metric: '4.9 ★',
       label: 'Verified Client Rating',
       detail:
-        'Rated 4.9 out of 5 across 42 client builds, app marketplace reviews, and long-term agency retainers.',
-    },
-    {
-      metric: 'Full-Stack',
-      label: 'Cross-Functional Agency Team',
-      detail:
-        'Frontend, backend, mobile, cloud DevOps, e-commerce, and UI/UX specialists collaborating with your stakeholders directly.',
+        'Rated 4.9 out of 5 across 42 client engineering engagements, Shopify App Store deployments, and ongoing product retainers.',
     },
     {
       metric: '100%',
-      label: 'Accountable Delivery & IP',
+      label: 'IP & Code Ownership',
       detail:
-        'Weekly working staging drops, transparent sprint tracking, clean documentation, and complete repository ownership.',
+        'Every line of code, model pipeline, cloud configuration, and design system ships directly into your GitHub organization from day one.',
     },
   ] satisfies AchievementItem[],
 };
@@ -190,17 +250,28 @@ export const STUDIO_RATING_SUMMARY = {
   summaryLabel: '4.9 out of 5 stars based on 42 verified product & build reviews',
 };
 
+export const PARTNER_PLATFORMS = [
+  { id: 'shopify', name: 'Shopify Plus', detail: 'Enterprise Commerce' },
+  { id: 'aws', name: 'AWS Cloud', detail: 'Cloud Infrastructure' },
+  { id: 'openai', name: 'OpenAI & Gemini', detail: 'LLM & AI Agents' },
+  { id: 'nextjs', name: 'Next.js & Vercel', detail: 'Web Engineering' },
+  { id: 'stripe', name: 'Stripe Connect', detail: 'Global Billing' },
+  { id: 'react-native', name: 'React Native', detail: 'iOS & Android' },
+  { id: 'webflow', name: 'Webflow', detail: 'Brand Sites & AI' },
+  { id: 'postgres', name: 'PostgreSQL', detail: 'Multi-Tenant Data' },
+] as const;
+
 export const SAAS_VENTURES: SaaSVenture[] = [
   {
     id: 'tidyflow',
     index: '01',
     name: 'TidyFlow',
-    tagline: 'End-to-End Field Service & Cleaning Operations Platform',
+    tagline: 'Cleaning Business Management & Field Operations Platform',
     summary:
-      'Flagship multi-tenant operations SaaS for cleaning and field-service companies. Centralizes recurring job scheduling, crew rotas, GPS-verified check-ins, live timers, photo checklists, payroll reporting, and QuickBooks synchronization across web and mobile.',
+      'Production multi-tenant SaaS built by Hindara Labs for cleaning and field-service companies worldwide. Centralizes recurring job dispatch, crew rotas, GPS-verified check-ins, live timers, photo checklists, payroll reporting, and QuickBooks synchronization across web, iOS, and Android.',
     url: 'https://tidyflowapp.com/',
     category: 'operations-ai',
-    categoryLabel: 'Operations SaaS',
+    categoryLabel: 'Live Product · Operations SaaS',
     platforms: 'Web · iOS · Android (React Native)',
     audience: 'Cleaning & Field-Service Teams',
     capabilities: [
@@ -217,8 +288,18 @@ export const SAAS_VENTURES: SaaSVenture[] = [
       'Two-way accounting & spreadsheet data connectors',
     ],
     previewVariant: 'tidyflow',
-    imagePath: '/src/assets/images/tidyflow_operations_showcase_1794986614214.jpg',
-    imageAlt: 'TidyFlow tablet dispatch calendar and iOS/Android mobile crew GPS tracker',
+    imagePath: '/images/products/tidyflow-hero.png',
+    imageAlt: 'TidyFlow web Dispatch Board alongside its iOS and Android field crew mobile app',
+    logoPath: '/images/products/tidyflow-logo.png',
+    logoAlt: 'TidyFlow product logo',
+    legalInfo: {
+      entity: 'TidyFlow Operations Ltd.',
+      copyright: '© 2026 TidyFlow Operations Ltd. All rights reserved.',
+      contactEmail: 'tidyflaw@gmail.com',
+      contactUrl: 'https://tidyflowapp.com/contact',
+      notes:
+        'Commercial field operations SaaS supporting desktop web consoles and offline-ready iOS 14+ and Android 10+ mobile companions.',
+    },
   },
   {
     id: 'tidyagent',
@@ -226,14 +307,14 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     name: 'TidyAgent',
     tagline: 'AI Support & Sales Chatbot for Webflow, Wix & Shopify Store Owners',
     summary:
-      'Built specifically for Webflow sites, Wix websites, and Shopify stores. TidyAgent embeds a fast AI chatbot onto any merchant storefront or service site in minutes—automatically crawling product catalogs, pages, and FAQs to answer visitor questions, guide purchases, and capture qualified leads 24/7.',
+      'Live conversational AI assistant engineered for Webflow sites, Wix websites, and Shopify stores. TidyAgent embeds onto any brand site in minutes—automatically indexing product catalogs, pricing, and policies to answer shopper inquiries, recommend items, and qualify leads 24/7.',
     url: 'https://agent.tidyflowapp.com/',
     secondaryUrl: {
       label: 'Shopify App Store',
       href: 'https://apps.shopify.com/tidy-agent',
     },
     category: 'operations-ai',
-    categoryLabel: 'AI Website Chatbot',
+    categoryLabel: 'Live Product · AI Chatbot',
     platforms: 'Webflow · Wix · Shopify App Store · Web Embed',
     audience: 'Webflow, Wix & Shopify Store Owners',
     capabilities: [
@@ -251,7 +332,18 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     previewVariant: 'tidyagent',
     imagePath: '/src/assets/images/tidyagent_chatbot_showcase_1795070942615.jpg',
     imageAlt:
-      'TidyAgent AI chatbot widget running live inside an online storefront on laptop and smartphone for Webflow, Wix, and Shopify owners',
+      'TidyAgent conversational AI chatbot running live inside an online storefront for Webflow, Wix, and Shopify',
+    logoPath: '/images/products/tidyagent-logo.png',
+    logoAlt: 'tidyAgent AI chatbot logo',
+    legalInfo: {
+      entity: 'tidyAgent (Hindara Labs)',
+      copyright: '© 2026 tidyAgent. All rights reserved.',
+      contactEmail: 'support@tidyflowapp.com',
+      privacyUrl: 'https://agent.tidyflowapp.com/privacy',
+      termsUrl: 'https://agent.tidyflowapp.com/terms',
+      notes:
+        'Privacy Policy & Terms (updated Aug 25, 2026): tidyAgent serves as data controller for merchant accounts and data processor for live Wix, Webflow, and Shopify visitor chats.',
+    },
   },
   {
     id: 'tidysync',
@@ -259,14 +351,14 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     name: 'TidySync',
     tagline: 'Published Shopify Data & Catalog Synchronization App',
     summary:
-      'Production Shopify App Store integration built by Hindara Labs to keep merchant store catalogs, orders, and operational spreadsheets continuously aligned without brittle manual CSV exports.',
+      'Production Shopify App Store integration engineered to keep high-volume merchant catalogs, inventory counts, orders, and operational spreadsheets continuously synchronized without fragile manual CSV exports.',
     url: 'https://sync.tidyflowapp.com/',
     secondaryUrl: {
       label: 'Shopify App Store',
       href: 'https://apps.shopify.com/tidysync',
     },
     category: 'ecommerce-shopify',
-    categoryLabel: 'Shopify App',
+    categoryLabel: 'Live Product · Shopify Integration',
     platforms: 'Web · Shopify App Store',
     audience: 'Shopify Store Operators',
     capabilities: [
@@ -283,6 +375,17 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     previewVariant: 'tidysync',
     imagePath: '/src/assets/images/shopify_commerce_suite_1794986615081.jpg',
     imageAlt: 'Hindara Labs Shopify e-commerce analytics and real-time synchronization suite',
+    logoPath: '/images/products/tidysync-logo.png',
+    logoAlt: 'TidySync Shopify integration logo',
+    legalInfo: {
+      entity: 'TidySync (Hindara Labs)',
+      copyright: '© 2026 TidySync. All rights reserved.',
+      contactEmail: 'support@tidyflowapp.com',
+      privacyUrl: 'https://sync.tidyflowapp.com/privacy',
+      termsUrl: 'https://sync.tidyflowapp.com/terms',
+      notes:
+        'Privacy Policy & Terms (updated Aug 30, 2026): Embedded Shopify Admin app handling verified shop domains, offline OAuth tokens, and store catalog synchronization.',
+    },
   },
   {
     id: 'stocksentry',
@@ -290,10 +393,10 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     name: 'StockSentry',
     tagline: 'Real-Time Inventory Surveillance & Stock-Out Protection',
     summary:
-      'Proactive stock monitoring and inventory defense SaaS for high-velocity sellers. Detects low-stock velocity spikes early, protects active listings from unexpected stock-outs, and surfaces replenishment alerts before ad spend is wasted.',
+      'Proactive stock monitoring and inventory defense SaaS for high-velocity sellers. Detects low-stock velocity spikes early, protects active listings from unexpected stock-outs, and surfaces replenishment alerts before acquisition spend is wasted.',
     url: 'https://stocksentry.tidyflowapp.com/',
     category: 'ecommerce-shopify',
-    categoryLabel: 'E-Commerce Defense',
+    categoryLabel: 'Live Product · E-Commerce Defense',
     platforms: 'Web · E-Commerce Monitoring',
     audience: 'High-Velocity Online Sellers',
     capabilities: [
@@ -309,7 +412,13 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     ],
     previewVariant: 'stocksentry',
     imagePath: '/src/assets/images/stocksentry_defense_showcase_1794988132667.jpg',
-    imageAlt: 'StockSentry smoked glass inventory shield and SKU surveillance telemetry',
+    imageAlt: 'StockSentry inventory shield and SKU surveillance telemetry dashboard',
+    legalInfo: {
+      entity: 'Hindara Labs',
+      copyright: '© 2026 Hindara Labs. All rights reserved.',
+      contactEmail: 'hindarapro@gmail.com',
+      notes: 'Owned and maintained by Hindara Labs for merchant inventory velocity surveillance.',
+    },
   },
   {
     id: 'aftersale',
@@ -317,10 +426,10 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     name: 'AfterSale OS',
     tagline: 'Warranty & After-Sales Claims OS for Shopify Merchants',
     summary:
-      'Complete post-purchase infrastructure for Shopify brands. Empowers customers to register purchases, verify warranty coverage, and submit photo-backed claims through a branded portal while merchants govern rules and analytics in one dashboard.',
+      'Complete post-purchase infrastructure for Shopify brands. Enables customers to register purchases, verify warranty coverage, and submit photo-backed claims through a branded portal while merchants govern rules and analytics in one dashboard.',
     url: 'https://aftersale.tidyflowapp.com/',
     category: 'ecommerce-shopify',
-    categoryLabel: 'Shopify OS',
+    categoryLabel: 'Live Product · Post-Purchase SaaS',
     platforms: 'Web · Shopify Embedded Portal',
     audience: 'DTC Brands & Shopify Merchants',
     capabilities: [
@@ -337,18 +446,24 @@ export const SAAS_VENTURES: SaaSVenture[] = [
     ],
     previewVariant: 'aftersale',
     imagePath: '/src/assets/images/aftersale_warranty_showcase_1794988133096.jpg',
-    imageAlt: 'AfterSale OS frosted glass warranty registration certificates and merchant portal',
+    imageAlt: 'AfterSale OS warranty registration certificates and merchant claims portal',
+    legalInfo: {
+      entity: 'Hindara Labs',
+      copyright: '© 2026 Hindara Labs. All rights reserved.',
+      contactEmail: 'hindarapro@gmail.com',
+      notes: 'Owned and operated by Hindara Labs for automated warranty registration and claims management.',
+    },
   },
   {
     id: 'slotwise',
     index: '06',
     name: 'SlotWise',
-    tagline: 'Embeddable Online Booking Widget & Scheduling Dashboard',
+    tagline: 'Online Booking & Appointment Scheduling Platform',
     summary:
-      'Lightweight, theme-adaptable appointment scheduling SaaS engineered to drop cleanly into Webflow, Wix, Shopify, or custom marketing websites. Pairs a fast customer booking widget with an intuitive availability console.',
+      'Lightweight, theme-adaptable appointment booking and calendar scheduling SaaS built by Hindara Labs to embed cleanly into Webflow, Wix, Shopify, or custom websites—pairing an intuitive customer booking flow with a centralized availability console.',
     url: 'https://slotwise.hindaralabs.com/',
     category: 'scheduling',
-    categoryLabel: 'Scheduling SaaS',
+    categoryLabel: 'Live Product · Scheduling SaaS',
     platforms: 'Web · Embeddable Widget',
     audience: 'Appointment-Based Businesses',
     capabilities: [
@@ -363,8 +478,106 @@ export const SAAS_VENTURES: SaaSVenture[] = [
       'Clean conflict prevention on concurrent slot locks',
     ],
     previewVariant: 'slotwise',
-    imagePath: '/src/assets/images/slotwise_booking_studio_1794986615466.jpg',
-    imageAlt: 'SlotWise obsidian glass appointment calendar display on brushed aluminum stand',
+    imagePath: '/images/products/slotwise-hero.png',
+    imageAlt: 'SlotWise 3D appointment booking calendar, reminders, and timezone scheduling preview',
+    logoPath: '/images/products/slotwise-logo.png',
+    logoAlt: 'SlotWise online booking platform logo',
+    legalInfo: {
+      entity: 'Slotwise by Hindara Labs',
+      copyright: '© 2026 Slotwise by Hindara Labs. All rights reserved.',
+      contactEmail: 'hindarapro@gmail.com',
+      privacyUrl: 'https://slotwise.hindaralabs.com/privacy',
+      termsUrl: 'https://slotwise.hindaralabs.com/terms',
+      notes:
+        'Privacy Notice (updated Nov 26, 2026): Data controller Hindara Labs. Covers Webflow Designer Extension, hosted booking widget, Stripe, Google Calendar, and Zoom/Teams sync.',
+    },
+  },
+];
+
+export const CONCEPT_SHOWCASES: ConceptShowcase[] = [
+  {
+    id: 'aetherflow-ai',
+    index: 'Concept 01',
+    name: 'AetherFlow AI',
+    tagline: 'Autonomous Multi-Agent & RAG Workflow Studio',
+    statusLabel: 'Concept Showcase · Capability Demo',
+    isConcept: true,
+    category: 'ai-automation',
+    categoryLabel: 'AI Agents & Automation Concept',
+    platforms: 'Concept Web App · LLM & RAG Pipeline',
+    summary:
+      'Conceptual architecture demonstrating how Hindara Labs designs visual multi-agent orchestration studios—connecting retrieval-augmented generation (RAG), human-in-the-loop approvals, and auditable API tool execution for enterprise teams.',
+    capabilities: [
+      'Visual node canvas wiring CRM triggers to multi-step LLM agents',
+      'Vector knowledge grounding with source citation verification',
+      'Deterministic latency telemetry, guardrails & token cost ceilings',
+      'Audit trail logs tailored for GDPR and EU AI Act readiness',
+    ],
+    architectureHighlights: [
+      'Event-driven Python & TypeScript orchestrator with streaming execution state',
+      'Dual-index semantic retrieval + hybrid PostgreSQL metadata filtering',
+      'Human-escalation checkpoints before high-stakes ERP or billing mutations',
+    ],
+    recommendedSurface: 'ai-agent',
+    imagePath: '/src/assets/images/concept_novaops_ai_1796209727907.jpg',
+    imageAlt:
+      'AetherFlow AI multi-agent workflow builder and telemetry dashboard concept UI on soft lavender canvas',
+  },
+  {
+    id: 'pulsepay-mobile',
+    index: 'Concept 02',
+    name: 'PulsePay Mobile',
+    tagline: 'Cross-Border Multi-Currency Mobile App (iOS & Android)',
+    statusLabel: 'Concept Showcase · Capability Demo',
+    isConcept: true,
+    category: 'apps-saas',
+    categoryLabel: 'iOS & Android Mobile Concept',
+    platforms: 'Concept Mobile App · iOS & Android',
+    summary:
+      'Conceptual mobile fintech & treasury experience illustrating our UI/UX and React Native / native mobile capabilities—featuring real-time USD/EUR/GBP balance views, biometric approvals, and automated invoice reconciliation.',
+    capabilities: [
+      'Real-time multi-currency balance tracking & FX settlement previews',
+      'Biometric-gated transfer approvals and instant virtual card controls',
+      'Interactive cash-flow sparklines and category anomaly alerts',
+      'Offline-resilient state caching for frequent international travelers',
+    ],
+    architectureHighlights: [
+      'Native iOS & Android biometric keychain integration paired with 60fps gestures',
+      'Idempotent ledger API contracts eliminating duplicate transfer triggers',
+      'WCAG-compliant high-contrast typography across light and dark mobile themes',
+    ],
+    recommendedSurface: 'mobile-app',
+    imagePath: '/src/assets/images/concept_pulsepay_mobile_1796209727602.jpg',
+    imageAlt:
+      'PulsePay dual smartphone concept interface showcasing mobile fintech analytics and multi-currency balances',
+  },
+  {
+    id: 'vantagecloud-api',
+    index: 'Concept 03',
+    name: 'VantageCloud API Hub',
+    tagline: 'Enterprise Billing, SaaS Telemetry & System Integration Hub',
+    statusLabel: 'Concept Showcase · Capability Demo',
+    isConcept: true,
+    category: 'design-systems',
+    categoryLabel: 'SaaS & Enterprise API Concept',
+    platforms: 'Concept SaaS Portal · REST & GraphQL Hub',
+    summary:
+      'Conceptual B2B SaaS control plane showcasing how Hindara Labs architects complex third-party integrations, usage-based Stripe Connect billing, and live ERP synchronization dashboards for scaling software companies.',
+    capabilities: [
+      'Unified API gateway connecting Salesforce, HubSpot, NetSuite & Stripe',
+      'Dead-letter webhook inspector with one-click payload replay',
+      'Multi-tenant role permissions, SSO readiness & granular audit exports',
+      'Executive revenue & automated usage-metering analytics console',
+    ],
+    architectureHighlights: [
+      'Zero-downtime queue workers built for burst enterprise webhook throughput',
+      'Strict tenant-scoped PostgreSQL schemas with automated SLA alerting',
+      'Interactive UI component library ready for white-label partner portals',
+    ],
+    recommendedSurface: 'web-saas',
+    imagePath: '/src/assets/images/project_klarapay_saas_1795070960498.jpg',
+    imageAlt:
+      'VantageCloud enterprise API billing and multi-tenant SaaS analytics concept interface',
   },
 ];
 
@@ -396,7 +609,7 @@ export const CLIENT_PROJECTS: ClientCaseStudy[] = [
     liveDemoLabel: 'Inspect Shopify Plus Architecture',
     imagePath: '/src/assets/images/project_velora_commerce_1795070942706.jpg',
     imageAlt:
-      'Custom headless Shopify Plus botanical retail website displayed on desktop studio monitor and smartphone cart drawer',
+      'Custom headless Shopify Plus botanical retail website displayed on desktop monitor and smartphone cart drawer',
   },
   {
     id: 'healwell-telehealth',
@@ -425,7 +638,7 @@ export const CLIENT_PROJECTS: ClientCaseStudy[] = [
     liveDemoLabel: 'Inspect HealthTech Mobile Stack',
     imagePath: '/src/assets/images/project_medpulse_portal_1795070942931.jpg',
     imageAlt:
-      'HealWell clinical scheduling web dashboard on tablet beside React Native patient mobile app on limestone surface',
+      'HealWell clinical scheduling web dashboard on tablet beside React Native patient mobile app',
   },
   {
     id: 'freightgrid-dispatch',
@@ -454,7 +667,7 @@ export const CLIENT_PROJECTS: ClientCaseStudy[] = [
     liveDemoLabel: 'Inspect Dispatch Architecture',
     imagePath: '/src/assets/images/project_freightgrid_ops_1795070943490.jpg',
     imageAlt:
-      'Dual-screen laptop B2B freight dispatch board and ruggedized driver invoice ledger tablet on walnut studio table',
+      'Dual-screen laptop B2B freight dispatch board and ruggedized driver invoice ledger tablet',
   },
   {
     id: 'treasuryflow-billing',
@@ -483,7 +696,7 @@ export const CLIENT_PROJECTS: ClientCaseStudy[] = [
     liveDemoLabel: 'Inspect FinTech Ledger Design',
     imagePath: '/src/assets/images/project_klarapay_saas_1795070960498.jpg',
     imageAlt:
-      'TreasuryFlow B2B cash-flow analytics and automated invoicing web platform displayed on laptop on warm sandstone',
+      'TreasuryFlow B2B cash-flow analytics and automated invoicing web platform displayed on laptop',
   },
 ];
 
@@ -537,114 +750,180 @@ export const CLIENT_REVIEWS: VerifiedClientReview[] = [
 export const PIPELINE_VENTURES: PipelineVenture[] = [
   {
     index: '07',
-    codename: 'Merchant Telemetry Suite',
-    focus: 'E-Commerce Margin & Ops Intelligence',
+    codename: 'Enterprise AI Evaluation Lab',
+    focus: 'Agent Guardrails & Accuracy Telemetry',
     description:
-      'Next-wave analytics connecting SKU velocity, after-sales claim ratios, and fulfillment overhead in one unified studio workspace.',
+      'Internal evaluation harnesses benchmarking RAG citation grounding, API tool execution accuracy, and compliance logging before shipping AI systems to enterprise clients.',
     stage: 'In Active R&D',
   },
   {
     index: '08',
-    codename: 'More Ventures in Incubation',
-    focus: 'Vertical AI & Automation SaaS',
+    codename: 'Vertical AI & Automation SaaS',
+    focus: 'Commercial Software Incubation',
     description:
-      'Hindara Labs continuously validates practical B2B problems and spins out focused software products—expanding our multi-SaaS portfolio.',
+      'Hindara Labs continuously validates practical B2B problems and engineers focused SaaS tools alongside our client agency practice.',
     stage: 'Pipeline Open',
   },
 ];
 
 export const SERVICE_CAPABILITIES: ServiceCapability[] = [
   {
+    id: 'ai-development',
     index: '01',
-    title: 'Custom Web Applications & SaaS Platforms',
+    category: 'ai-automation',
+    categoryLabel: 'AI & Automation',
+    iconKey: 'sparkles',
+    recommendedSurface: 'ai-agent',
+    title: 'AI Development & AI-Powered Solutions',
     description:
-      'Full-stack web portals, customer dashboards, internal tools, and scalable SaaS platforms built cleanly with modern frontend frameworks, reliable databases, role permissions, and billing.',
-    stack: 'React · Next.js · Vue · Node.js · Python · PostgreSQL',
+      'Production RAG search, custom LLM integrations, document intelligence, and predictive analytics engineered for reliability.',
+    stack: 'Python · Gemini & OpenAI · Vector DBs · FastAPI · Eval Suites',
   },
   {
+    id: 'ai-agents',
     index: '02',
-    title: 'Shopify Plus, WooCommerce & Custom E-Commerce',
+    category: 'ai-automation',
+    categoryLabel: 'AI & Automation',
+    iconKey: 'bot',
+    recommendedSurface: 'ai-agent',
+    title: 'AI Agents & Intelligent Automation',
     description:
-      'High-converting online storefronts, custom Shopify apps, subscription workflows, multi-store inventory sync, and seamless bridges to QuickBooks, NetSuite, and fulfillment ERPs.',
-    stack: 'Shopify Plus · Liquid · WooCommerce · Webflow · Stripe',
+      'Autonomous multi-step AI agents that execute CRM, ERP, finance, and operations workflows with strict guardrails and audit trails.',
+    stack: 'Multi-Agent Systems · Function Calling · Webhooks · Queues',
   },
   {
+    id: 'ai-chatbots',
     index: '03',
-    title: 'iOS & Android Mobile App Development',
+    category: 'ai-automation',
+    categoryLabel: 'AI & Automation',
+    iconKey: 'message',
+    recommendedSurface: 'ai-agent',
+    title: 'AI Chatbots & Conversational AI',
     description:
-      'Native and cross-platform mobile applications for healthcare, logistics, consumer brands, and field teams—built with offline reliability, push notifications, and smooth App Store releases.',
-    stack: 'Swift · Kotlin · React Native · Flutter · iOS & Android',
+      'Fast multilingual AI concierges for customer support, lead qualification, Shopify, Webflow, and authenticated client portals.',
+    stack: 'Streaming Chat · Multilingual Voice · Catalog Grounding · Escalation',
   },
   {
+    id: 'mobile-apps',
     index: '04',
-    title: 'AI Assistants, Chatbots & Workflow Automation',
+    category: 'apps-saas',
+    categoryLabel: 'Mobile, Web & SaaS',
+    iconKey: 'smartphone',
+    recommendedSurface: 'mobile-app',
+    title: 'Mobile App Development (iOS & Android)',
     description:
-      'Fast embeddable AI concierges for Webflow, Wix, and Shopify storefronts alongside custom AI agents, automated document processing, and intelligent customer support pipelines.',
-    stack: 'Webflow · Wix · Shopify · Custom AI Agents · APIs',
+      'Native and cross-platform iOS & Android applications featuring offline sync, biometric security, and seamless store approval.',
+    stack: 'Swift · Kotlin · React Native · Flutter · App Store & Play',
   },
   {
+    id: 'website-development',
     index: '05',
-    title: 'Backend APIs, Cloud Architecture & DevOps',
+    category: 'apps-saas',
+    categoryLabel: 'Mobile, Web & SaaS',
+    iconKey: 'globe',
+    recommendedSurface: 'web-saas',
+    title: 'Website Design & Development',
     description:
-      'High-availability REST & GraphQL APIs, microservices, cloud infrastructure, webhook queues, and sub-second edge delivery tuned for enterprise reliability and clean security.',
-    stack: 'Node.js · Python · Go · Laravel · AWS · GCP · Docker',
+      'High-converting brand websites, headless Shopify Plus storefronts, and sub-second Next.js marketing platforms engineered for conversion.',
+    stack: 'Next.js · React · TypeScript · Shopify Plus · Edge CDN',
   },
   {
+    id: 'saas-development',
     index: '06',
-    title: 'Product UI/UX Design & Dedicated Retainers',
+    category: 'apps-saas',
+    categoryLabel: 'Mobile, Web & SaaS',
+    iconKey: 'layers',
+    recommendedSurface: 'web-saas',
+    title: 'SaaS Product Development',
     description:
-      'End-to-end product design systems, responsive marketing websites, Figma-to-production builds, and embedded engineering squads for teams scaling active roadmaps.',
-    stack: 'Figma · Design Systems · Accessibility · CI/CD · QA',
+      'Complete 0-to-1 multi-tenant SaaS products featuring workspace permissions, Stripe Connect billing, and scalable cloud architecture.',
+    stack: 'Multi-Tenant PostgreSQL · Stripe Billing · Next.js · Node.js',
+  },
+  {
+    id: 'custom-software',
+    index: '07',
+    category: 'design-systems',
+    categoryLabel: 'Software, UI/UX & APIs',
+    iconKey: 'code',
+    recommendedSurface: 'web-saas',
+    title: 'Custom Software Development',
+    description:
+      'Bespoke internal platforms, B2B operational control towers, legacy system modernization, and GDPR-ready enterprise tooling.',
+    stack: 'TypeScript · Python · Go · Cloud DevOps · Automated QA',
+  },
+  {
+    id: 'ui-ux-design',
+    index: '08',
+    category: 'design-systems',
+    categoryLabel: 'Software, UI/UX & APIs',
+    iconKey: 'palette',
+    recommendedSurface: 'web-saas',
+    title: 'UI/UX Design',
+    description:
+      'Bespoke product design systems, high-clarity SaaS interfaces, interactive Figma prototypes, and WCAG-accessible experiences.',
+    stack: 'Figma Systems · Prototypes · Design Tokens · WCAG AA',
+  },
+  {
+    id: 'api-integrations',
+    index: '09',
+    category: 'design-systems',
+    categoryLabel: 'Software, UI/UX & APIs',
+    iconKey: 'plug',
+    recommendedSurface: 'shopify-app',
+    title: 'API Development & System Integrations',
+    description:
+      'High-availability REST & GraphQL APIs bridging QuickBooks, NetSuite, Salesforce, Shopify Plus, Stripe, and internal ERPs.',
+    stack: 'GraphQL · REST · Idempotent Webhooks · ERP & CRM Sync',
   },
 ];
 
 export const ENGINEERING_PRINCIPLES: EngineeringPrinciple[] = [
   {
     number: '01',
-    title: 'Dedicated agency squads—zero mystery handoffs',
+    title: 'Dedicated senior squads—zero mystery handoffs',
     detail:
-      'You work directly with the Hindara Labs engineers, architects, and designers shipping your product. We keep accountability tight inside one cohesive studio team from kickoff to launch.',
+      'You collaborate directly with the Hindara Labs AI architects, engineers, and product designers shipping your roadmap. We maintain tight accountability inside one senior team from kickoff to launch.',
   },
   {
     number: '02',
-    title: 'Technology chosen for your goals, not one fixed template',
+    title: 'Right-fit engineering for global enterprise standards',
     detail:
-      'Every platform has different constraints. Our team builds across React, Next.js, Python, Node.js, Laravel, native iOS/Android, Flutter, Shopify Plus, Webflow, and cloud infrastructure—picking what fits best.',
+      'Every product has distinct latency, compliance, and scaling realities. Our team builds across Python, TypeScript, React, Next.js, Node.js, Go, Swift, Kotlin, React Native, Flutter, Shopify Plus, AWS, and GCP.',
   },
   {
     number: '03',
-    title: 'Real-world product judgment built in',
+    title: 'Battle-tested through real commercial software',
     detail:
-      'Alongside client projects, Hindara Labs has founded and operated commercial software products of our own—giving our team first-hand discipline around uptime, billing reliability, and customer UX.',
+      'Alongside client projects worldwide, Hindara Labs operates commercial SaaS products of our own—giving our team sharp judgment around uptime, billing accuracy, and retention UX.',
   },
   {
     number: '04',
-    title: '100% clean source ownership from day one',
+    title: '100% clean IP and repository ownership from day one',
     detail:
-      'Every client project lives cleanly in your GitHub organization with clear environment documentation, automated tests, and zero vendor lock-in.',
+      'Every commit, infrastructure script, and automated test suite lands directly inside your own GitHub organization with zero vendor lock-in.',
   },
 ];
 
 export const AGENCY_COMPARISON: StudioComparisonRow[] = [
   {
-    dimension: 'Who builds your product',
-    hindaraWay: 'Dedicated Hindara Labs engineering & product design team',
-    typicalAgency: 'Rotating junior contractors & anonymous outsourcing pools',
+    dimension: 'Who ships your code',
+    hindaraWay: 'Senior Hindara Labs AI architects, engineers & product designers',
+    typicalAgency: 'Rotating junior contractors & anonymous outsourcing layers',
   },
   {
-    dimension: 'Technology versatility',
-    hindaraWay: 'Full-spectrum web, mobile, e-commerce, backend, cloud & AI',
-    typicalAgency: 'Forcing every project into one narrow CMS or template',
+    dimension: 'AI & software breadth',
+    hindaraWay: 'Full-spectrum AI agents, RAG, mobile, SaaS, UI/UX & API systems',
+    typicalAgency: 'Single-template builds wrapped in surface-level wrappers',
   },
   {
-    dimension: 'Delivery cadence',
-    hindaraWay: 'Weekly working builds + direct Slack & email collaboration',
-    typicalAgency: 'Slow account-manager status slides every two weeks',
+    dimension: 'Delivery rhythm',
+    hindaraWay: 'Weekly live staging drops & overlapping sprint hours',
+    typicalAgency: 'Slow account-manager status slides with vague timelines',
   },
   {
-    dimension: 'Storefront & app craft',
-    hindaraWay: 'Lightweight async scripts, clean APIs & responsive speed built-in',
-    typicalAgency: 'Bloated plugins & slow pages that hurt mobile conversions',
+    dimension: 'Security & compliance',
+    hindaraWay: '100% client IP, parameterized APIs, tenant isolation & GDPR rigor',
+    typicalAgency: 'Ad-hoc scripts, unclear IP terms & brittle third-party debt',
   },
 ];
 
@@ -652,16 +931,16 @@ export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
   {
     id: 'mvp-build',
     index: '01',
-    title: '0 → 1 SaaS Product Build',
+    title: '0 → 1 SaaS & AI Product Build',
     cadence: '4–8 Weeks Target Launch',
-    idealFor: 'Founders & Operators',
+    idealFor: 'Founders & Product Teams',
     startingAt: 'From $5,000 fixed scope',
     description:
-      'Take a new web platform, SaaS application, or custom software portal from discovery and UX design through to a live production launch ready for real customers.',
+      'Take a new AI platform, SaaS application, or custom enterprise portal from architectural discovery and UI/UX design through to production launch.',
     deliverables: [
-      'System architecture, UI design & database modeling',
-      'Full-stack web application + admin dashboard',
-      'Auth, billing, automated emails & production deployment',
+      'System architecture, UI/UX design system & database modeling',
+      'Full-stack web application, AI pipelines & admin dashboard',
+      'Auth, billing, automated tests & production deployment',
     ],
   },
   {
@@ -669,27 +948,27 @@ export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
     index: '02',
     title: 'Dedicated Engineering Squad & Retainer',
     cadence: 'Ongoing Monthly Retainer',
-    idealFor: 'Funded Startups & Growing Brands',
-    startingAt: 'Monthly studio retainer',
+    idealFor: 'Scaleups & Global Enterprises',
+    startingAt: 'Monthly agency retainer',
     description:
-      'Embed our senior engineers, designers, and technical leads directly into your roadmap to ship new features fast, modernize legacy systems, and maintain high engineering velocity.',
+      'Embed our senior AI engineers, product designers, and full-stack architects into your roadmap to ship high-impact capabilities every week.',
     deliverables: [
-      'Weekly architecture & full-stack feature sprints',
-      'Performance, cloud scalability & security hardening',
+      'Weekly architecture, AI agent & full-stack feature sprints',
+      'Performance, cloud scalability & GDPR security hardening',
       'Dedicated team communication & continuous QA',
     ],
   },
   {
     id: 'mobile-shopify',
     index: '03',
-    title: 'Mobile, E-Commerce & AI Build',
+    title: 'Mobile, Chatbot & API Integration Build',
     cadence: '3–6 Weeks Fixed Scope',
-    idealFor: 'Commerce Brands & Service Businesses',
+    idealFor: 'Enterprise Brands & Services',
     startingAt: 'From $3,500 focused build',
     description:
-      'Dedicated delivery of iOS & Android mobile apps, custom Shopify Plus storefronts or apps, Webflow/Wix AI chatbots, and third-party API or ERP integrations.',
+      'Focused delivery of iOS & Android mobile apps, custom conversational AI chatbots, headless storefronts, and mission-critical ERP or billing APIs.',
     deliverables: [
-      'Production mobile app, custom store, or AI concierge',
+      'Production mobile app, AI concierge, or custom storefront',
       'App Store / Play Store / Shopify review readiness',
       'Clean ERP, CRM, QuickBooks & webhook integrations',
     ],
@@ -699,9 +978,9 @@ export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'who-is-founder',
-    question: 'Who is behind Hindara Labs?',
+    question: 'Who is the team behind Hindara Labs?',
     answer:
-      'Hindara Labs is a full-service software and digital product development agency founded by Suleman Khan. Our team brings together senior full-stack web engineers, mobile developers, e-commerce specialists, cloud architects, and UI/UX designers.',
+      'Hindara Labs is an international digital technology and AI engineering agency led by Founder & Principal Architect Suleman Khan alongside our multidisciplinary team of AI engineers, full-stack architects, iOS and Android developers, UI/UX designers, and integration specialists.',
   },
   {
     id: 'tidyagent-platforms',
@@ -713,31 +992,31 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'what-saas-owned',
     question: 'Does Hindara Labs also build its own software products?',
     answer:
-      'Yes. Alongside client development services, Hindara Labs founded and operates an internal suite of live software products including TidyFlow, TidyAgent, TidySync, StockSentry, AfterSale OS, and SlotWise—keeping our team close to real-world operations and merchant feedback.',
+      'Yes. Alongside client development services, Hindara Labs built and operates live SaaS products including TidyFlow (tidyflowapp.com), SlotWise (slotwise.hindaralabs.com), TidyAgent, TidySync, StockSentry, and AfterSale OS—demonstrating production software engineering firsthand.',
   },
   {
     id: 'how-hire-me',
     question: 'How can I hire the Hindara Labs team for a custom build or client project?',
     answer:
-      'Use the project brief builder on the homepage or Services page to choose an engagement model and send your goals to hindarapro@gmail.com. Suleman Khan and the Hindara Labs project team will review your requirements and reply with a clear roadmap and estimate.',
+      'Use the project brief builder on our homepage or Services page to choose an engagement model and send your goals to hindarapro@gmail.com. Our team responds within one business day with a clear roadmap, timeline, and estimate.',
   },
   {
     id: 'timeline-pricing',
     question: 'What does a typical build timeline and delivery model look like?',
     answer:
-      'Focused storefronts, custom integrations, AI chatbots, and mobile MVPs typically ship in 3 to 6 weeks, while full multi-user web platforms launch in 4 to 8 weeks. Every engagement includes weekly working builds, clear milestone estimates, and 100% source ownership.',
+      'Focused AI agents, conversational chatbots, API integrations, and mobile MVPs typically ship in 3 to 6 weeks, while full multi-tenant SaaS platforms launch in 4 to 8 weeks. Every engagement includes weekly working builds, clear milestone estimates, and 100% source ownership.',
   },
   {
     id: 'tech-stack-expertise',
-    question: 'What technologies and platforms does Hindara Labs work with?',
+    question: 'What technologies and AI frameworks does Hindara Labs work with?',
     answer:
-      'Our team works across the full modern stack based on what fits your product best: React, Next.js, Vue, Node.js, Python, PHP/Laravel, Go, PostgreSQL, Swift, Kotlin, React Native, Flutter, Shopify Plus, WooCommerce, Webflow, Wix, AWS/GCP cloud infrastructure, and custom AI integrations.',
+      'Our team engineers across Python, TypeScript, React, Next.js, Node.js, Go, Swift, Kotlin, React Native, Flutter, PostgreSQL, vector databases, RAG pipelines, LLM orchestration, Shopify Plus, AWS, and GCP—always choosing what fits your business goals best.',
   },
   {
     id: 'why-hindara-vs-agency',
     question: 'Why choose Hindara Labs over a traditional software agency?',
     answer:
-      'Many large agencies hand client projects off to anonymous subcontractors after the kickoff call. At Hindara Labs, you work directly with an accountable in-house engineering and design team that ships working software every week and builds across web, mobile, e-commerce, and cloud.',
+      'Many traditional agencies sell senior expertise and delegate delivery to disconnected subcontractors. At Hindara Labs, you work directly with senior architects and product designers who build commercial software of their own, enforce GDPR and enterprise security standards, and ship working builds weekly.',
   },
 ];
 
@@ -748,13 +1027,13 @@ export const METHODOLOGY_PHASES: MethodologyPhase[] = [
     title: 'Discovery & Product Scoping',
     shortTitle: 'Discovery & Scope',
     timeframe: 'Week 1',
-    summary: 'Align business metrics, technical constraints, and fixed milestone scope.',
+    summary: 'Align business metrics, AI feasibility, and fixed milestone scope.',
     focus:
-      'Before writing production code, we map user workflows, system boundaries, and third-party APIs so timeline and engineering priorities stay unambiguous.',
+      'Before writing production code, we map user workflows, data compliance boundaries, and third-party APIs so timeline and engineering priorities stay unambiguous.',
     activities: [
       'Stakeholder discovery workshops clarifying revenue goals, user roles, and edge cases',
-      'End-to-end journey mapping across web storefronts, B2B dashboards, and mobile surfaces',
-      'Integration feasibility review across Shopify Plus, Stripe Connect, QuickBooks, Webflow, and Wix',
+      'End-to-end journey mapping across AI workflows, B2B web dashboards, and mobile surfaces',
+      'Integration feasibility review across OpenAI, Gemini, Stripe Connect, QuickBooks, and ERP feeds',
       'Fixed-milestone technical brief locking core 0→1 scope and excluding unnecessary bloat',
     ],
     deliverables: [
@@ -770,11 +1049,11 @@ export const METHODOLOGY_PHASES: MethodologyPhase[] = [
     title: 'UX Architecture & Design Systems',
     shortTitle: 'UX & Design System',
     timeframe: 'Weeks 1–2',
-    summary: 'Translate user journeys into cohesive interfaces, component tokens, and data models.',
+    summary: 'Translate user journeys into cohesive interfaces, design tokens, and data models.',
     focus:
       'We design responsive layouts, interaction states, and relational schemas together so visual craft and backend data models align without rework.',
     activities: [
-      'Interactive Figma flows covering onboarding, primary dashboards, checkout drawers, and mobile screens',
+      'Interactive Figma flows covering onboarding, AI copilot panels, dashboards, and mobile screens',
       'Design token specification defining typography hierarchy, surface contrast, and spacing rules',
       'Explicit empty, loading, validation, and permission-denied UI state coverage',
       'PostgreSQL entity-relationship blueprint with strict multi-tenant data isolation',
@@ -792,19 +1071,19 @@ export const METHODOLOGY_PHASES: MethodologyPhase[] = [
     title: 'Core Product Engineering & Weekly Staging',
     shortTitle: 'Core Engineering',
     timeframe: 'Weeks 2–5',
-    summary: 'Build strict TypeScript APIs, frontend modules, auth, billing, and mobile apps in weekly drops.',
+    summary: 'Build APIs, AI agents, web modules, auth, billing, and mobile apps in weekly drops.',
     focus:
-      'Our principal team ships functional, tested modules directly into your staging environment every week—giving founders real software to click, not static status slides.',
+      'Our senior engineering team ships functional, tested modules directly into your staging environment every week—giving teams real software to inspect, not static status slides.',
     activities: [
       'Authentication, workspace roles, and row-level tenant isolation implemented upfront',
-      'Stripe subscription or usage-billing state machines and transactional email pipelines',
-      'React / Next.js web dashboards paired with React Native iOS & Android builds where scoped',
+      'AI agent orchestration, RAG retrieval endpoints, and Stripe subscription or usage billing',
+      'React / Next.js web dashboards paired with iOS & Android mobile builds where scoped',
       'Weekly live staging deployments on Friday with recorded walkthroughs and direct feedback loops',
     ],
     deliverables: [
-      'Versioned TypeScript Frontend & Backend Codebase',
+      'Versioned Frontend, AI & Backend Codebase',
       'Live Weekly Staging Deployments',
-      'Working Auth, Roles & Billing Workflows',
+      'Working Auth, Billing & Workflow Pipelines',
     ],
     exitGate: 'Feature-complete 0 → 1 product operating end-to-end on staging.',
   },
@@ -814,21 +1093,21 @@ export const METHODOLOGY_PHASES: MethodologyPhase[] = [
     title: 'Integrations, QA & Performance Hardening',
     shortTitle: 'Integrations & QA',
     timeframe: 'Weeks 5–6',
-    summary: 'Verify webhooks, offline sync, automated tests, security rules, and sub-second page speed.',
+    summary: 'Verify webhooks, AI guardrails, automated tests, security rules, and sub-second speed.',
     focus:
-      'Production software earns trust under real load. We test failure paths, retry queues, mobile touch behavior, and payload sizes before customers touch the app.',
+      'Production software earns trust under real load. We test failure paths, prompt injection guardrails, retry queues, mobile touch behavior, and payload sizes before customers touch the app.',
     activities: [
-      'Resilient webhook consumers and two-way sync across Shopify GraphQL, QuickBooks, and ERP feeds',
-      'Automated unit and end-to-end checks covering billing, form validation, and edge states',
+      'Resilient webhook consumers and two-way sync across CRM, QuickBooks, Shopify, and ERP APIs',
+      'Automated unit, API, and end-to-end checks covering billing, validation, and edge states',
       'Bundle splitting, image sizing, and API query indexing tuned for sub-second interaction',
       'Cross-browser desktop and real-viewport mobile verification for zero layout drift',
     ],
     deliverables: [
       'Automated Logic & API Verification Suite',
-      'Security, Permissions & Webhook Retry Hardening',
-      'Mobile & Storefront Speed Audit Sign-Off',
+      'Security, Permissions & AI Guardrail Hardening',
+      'Mobile & Web Performance Audit Sign-Off',
     ],
-    exitGate: 'Zero critical bugs across desktop, mobile, and connected store webhooks.',
+    exitGate: 'Zero critical defects across desktop, mobile, and connected APIs.',
   },
   {
     id: 'deployment-handover',
@@ -838,19 +1117,19 @@ export const METHODOLOGY_PHASES: MethodologyPhase[] = [
     timeframe: 'Launch & Beyond',
     summary: 'Execute zero-downtime rollout, monitoring setup, and complete repository ownership.',
     focus:
-      'We launch smoothly to production, wire up error alerting and uptime checks, and hand over clean documentation so your team holds 100% control from day one.',
+      'We launch smoothly to production, wire up error alerting and uptime checks, and hand over clean documentation so your organization holds 100% control from day one.',
     activities: [
-      'Production environment configuration, DNS cutover, and automated CI/CD deployment pipeline',
+      'Production cloud setup, DNS cutover, and automated CI/CD deployment pipeline',
       'Structured error tracking, webhook health alerts, and database backup verification',
-      'Architecture documentation, environment setup guide, and team walkthrough session',
-      'Optional post-launch iteration sprints or App Store / Shopify Store review follow-through',
+      'Architecture documentation, environment setup guide, and stakeholder walkthrough session',
+      'Optional post-launch iteration sprints or App Store / Play Store release follow-through',
     ],
     deliverables: [
       'Live Production Release & CI/CD Pipeline',
       '100% Client-Owned GitHub Repository & Docs',
       'Observability Alerts & Post-Launch Runbook',
     ],
-    exitGate: 'Live production software serving users with full team ownership.',
+    exitGate: 'Live production software serving users with full organizational ownership.',
   },
 ];
 
@@ -863,13 +1142,13 @@ export const AGENCY_TRUST_STANDARDS: AgencyTrustStandard[] = [
     categoryLabel: 'IP & Repositories',
     benchmark: 'Client-Owned Repo Day 1',
     summary:
-      'Every commit, database migration, and deployment config lives inside your own GitHub organization with zero vendor lock-in or hidden licensing.',
+      'Every commit, database migration, AI prompt template, and cloud deployment config lives inside your GitHub organization with zero vendor lock-in.',
     commitments: [
       'Direct pushes into client-owned repositories from sprint one',
       'Clean environment templates, API docs, and setup scripts included',
       'Full intellectual property rights transferred automatically on delivery',
     ],
-    deliveryNote: 'Ready for your internal team or ongoing Hindara Labs retainers anytime.',
+    deliveryNote: 'Ready for your internal engineers or long-term Hindara Labs retainers anytime.',
   },
   {
     id: 'senior-engineering',
@@ -879,13 +1158,13 @@ export const AGENCY_TRUST_STANDARDS: AgencyTrustStandard[] = [
     categoryLabel: 'Architecture & QA',
     benchmark: '100% Peer-Reviewed Releases',
     summary:
-      'Experienced engineers architect schemas, APIs, mobile apps, and storefronts—never outsourcing client builds to unvetted junior pools.',
+      'Principal architects and senior developers design schemas, AI pipelines, mobile apps, and storefronts—never outsourcing client builds to unvetted junior pools.',
     commitments: [
-      'Relational data boundaries and security permissions designed upfront',
-      'Right-fit stacks across React, Next.js, Python, Node.js, mobile, and Shopify Plus',
-      'Automated test coverage and cross-device verification before release',
+      'Relational data boundaries and role permissions designed upfront',
+      'Right-fit stacks across Python, TypeScript, React, mobile, cloud, and Shopify Plus',
+      'Automated test coverage and real-browser verification before release',
     ],
-    deliveryNote: 'Consistent engineering rigor applied across every web, mobile, and commerce build.',
+    deliveryNote: 'Consistent engineering rigor trusted by enterprise product teams.',
   },
   {
     id: 'founder-access',
@@ -893,31 +1172,31 @@ export const AGENCY_TRUST_STANDARDS: AgencyTrustStandard[] = [
     title: 'Direct-to-Founder Access',
     category: 'collaboration',
     categoryLabel: 'Leadership & Comms',
-    benchmark: 'Same-Day Direct Response',
+    benchmark: 'Weekly Live Staging Reviews',
     summary:
-      'Work directly with founder Suleman Khan and the engineering leads writing your product—eliminating slow account-manager handoffs.',
+      'Collaborate directly with Hindara Labs technical leadership and the senior engineers shipping your product—eliminating slow account-manager relays.',
     commitments: [
-      'Shared Slack channel and direct email access from kickoff through launch',
+      'Shared Slack channel and direct engineering access from kickoff through launch',
       'Architecture trade-offs and milestone priorities reviewed straight with leads',
-      'Clear weekly walkthroughs with zero communication relay drift',
+      'Clear weekly product demos with overlapping international time zone coverage',
     ],
-    deliveryNote: 'Accountable leadership embedded into every weekly delivery sprint.',
+    deliveryNote: 'Accountable technical leadership embedded into every weekly sprint.',
   },
   {
     id: 'security-by-default',
     index: '04',
-    title: 'Security & Tenant Isolation',
+    title: 'Security & GDPR Readiness',
     category: 'engineering',
-    categoryLabel: 'Data & API Hardening',
+    categoryLabel: 'Data & AI Hardening',
     benchmark: 'Zero Hardcoded Secrets',
     summary:
-      'Parameterized database queries, strict role enforcement, encrypted secrets, and verified webhook signatures protect your users and revenue.',
+      'Parameterized database queries, strict multi-tenant isolation, GDPR-aligned data boundaries, and verified webhook signatures safeguard your users.',
     commitments: [
       'Row-level workspace isolation and server-side access checks on every route',
       'Idempotent payment, ERP, and Shopify webhook retry pipelines',
-      'Audit-ready dependency hygiene and least-privilege cloud credentials',
+      'Strict AI data privacy controls preventing unauthorized training retention',
     ],
-    deliveryNote: 'Built to hold up under real enterprise customer security reviews.',
+    deliveryNote: 'Built to pass enterprise procurement and EU/UK privacy reviews cleanly.',
   },
   {
     id: 'weekly-staging',
@@ -927,13 +1206,13 @@ export const AGENCY_TRUST_STANDARDS: AgencyTrustStandard[] = [
     categoryLabel: 'Delivery Cadence',
     benchmark: 'Friday Live Previews',
     summary:
-      'Stakeholders click through real working features on staging URLs and test builds every single week instead of waiting for month-end slide decks.',
+      'Stakeholders test real working features on live staging URLs every single week instead of waiting for month-end slide decks.',
     commitments: [
       'Continuous staging deployments linked to milestone acceptance checklists',
-      'Early mobile and storefront testing on real viewport sizes',
-      'Predictable sprint rhythm with transparent backlog tracking',
+      'Early mobile and storefront testing across real device viewports',
+      'Predictable sprint cadence with transparent backlog tracking',
     ],
-    deliveryNote: 'Early feedback catches edge cases weeks before launch day.',
+    deliveryNote: 'Early visibility catches edge cases weeks before launch day.',
   },
   {
     id: 'transparent-handover',
@@ -943,14 +1222,12 @@ export const AGENCY_TRUST_STANDARDS: AgencyTrustStandard[] = [
     categoryLabel: 'Continuity & Runbooks',
     benchmark: 'Zero Lock-In Architecture',
     summary:
-      'Cloud hosting, CI/CD pipelines, domain DNS, and observability alerts run under your accounts with clear runbooks for effortless scaling.',
+      'Cloud hosting, CI/CD pipelines, domain DNS, and observability alerts run under your organization accounts with clear runbooks for scaling.',
     commitments: [
-      'Production deployed directly to your AWS, GCP, Vercel, or Shopify accounts',
+      'Production deployed straight to your AWS, GCP, Vercel, or Shopify accounts',
       'Automated CI/CD workflows and documented rollback procedures',
-      'Live architectural walkthrough session with your internal stakeholders',
+      'Live architectural walkthrough session with your internal team',
     ],
-    deliveryNote: 'Your product stays fast, maintainable, and fully under your command.',
+    deliveryNote: 'Your technology remains resilient, documented, and fully under your command.',
   },
 ];
-
-

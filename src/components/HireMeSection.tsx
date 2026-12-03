@@ -1,12 +1,32 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Copy, Loader2, Mail } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Bot,
+  Check,
+  Code2,
+  Copy,
+  Globe,
+  Layers,
+  Loader2,
+  Mail,
+  MessageSquareText,
+  Palette,
+  PlugZap,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
 import {
   ENGAGEMENT_TRACKS,
   FOUNDER_PROFILE,
   SERVICE_CAPABILITIES,
   type EngagementTrack,
+  type ServiceCapability,
+  type ServiceCategory,
+  type ServiceIconKey,
 } from '../data/portfolio';
 import {
+  filterServiceCapabilities,
   recommendEngagementScope,
   validateHireBrief,
   type BuildSurface,
@@ -32,6 +52,7 @@ export interface ExternalBriefDraft {
 interface HireMeSectionProps {
   externalBriefDraft?: ExternalBriefDraft | null;
   onNavigate?: (path: string, hash?: string) => void;
+  onSelectService?: (service: ServiceCapability) => void;
 }
 
 const INITIAL_INPUT: HireBriefInput = {
@@ -44,11 +65,18 @@ const INITIAL_INPUT: HireBriefInput = {
   projectGoals: '',
 };
 
+const SERVICE_FILTER_TABS: Array<{ id: ServiceCategory; label: string }> = [
+  { id: 'all', label: `All Services (${SERVICE_CAPABILITIES.length})` },
+  { id: 'ai-automation', label: 'AI & Automation' },
+  { id: 'apps-saas', label: 'Mobile, Web & SaaS' },
+  { id: 'design-systems', label: 'Software, UI/UX & APIs' },
+];
+
 const SURFACE_OPTIONS: { id: BuildSurface; label: string }[] = [
   { id: 'web-saas', label: 'Web App / SaaS Platform' },
   { id: 'mobile-app', label: 'iOS & Android Mobile App' },
-  { id: 'shopify-app', label: 'Shopify / E-Commerce Build' },
-  { id: 'ai-agent', label: 'AI Chatbot / Automation' },
+  { id: 'shopify-app', label: 'API Integration / Shopify' },
+  { id: 'ai-agent', label: 'AI Agent / Chatbot' },
 ];
 
 const STAGE_OPTIONS: { id: ProjectStage; label: string }[] = [
@@ -57,68 +85,184 @@ const STAGE_OPTIONS: { id: ProjectStage; label: string }[] = [
   { id: 'scale-existing', label: 'Scale Existing Product' },
 ];
 
+function ServiceIconBadge({ iconKey }: { iconKey: ServiceIconKey }) {
+  const iconClass = 'h-6 w-6 text-[#6E46F4]';
+  switch (iconKey) {
+    case 'sparkles':
+      return <Sparkles className={iconClass} aria-hidden="true" />;
+    case 'bot':
+      return <Bot className={iconClass} aria-hidden="true" />;
+    case 'message':
+      return <MessageSquareText className={iconClass} aria-hidden="true" />;
+    case 'smartphone':
+      return <Smartphone className={iconClass} aria-hidden="true" />;
+    case 'globe':
+      return <Globe className={iconClass} aria-hidden="true" />;
+    case 'layers':
+      return <Layers className={iconClass} aria-hidden="true" />;
+    case 'code':
+      return <Code2 className={iconClass} aria-hidden="true" />;
+    case 'palette':
+      return <Palette className={iconClass} aria-hidden="true" />;
+    case 'plug':
+      return <PlugZap className={iconClass} aria-hidden="true" />;
+    default:
+      return <Sparkles className={iconClass} aria-hidden="true" />;
+  }
+}
+
 export function CapabilitiesSection({
   onNavigate,
+  onSelectService,
 }: {
   onNavigate?: (path: string, hash?: string) => void;
+  onSelectService?: (service: ServiceCapability) => void;
 }) {
+  const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
+  const [featuredId, setFeaturedId] = useState<string>(SERVICE_CAPABILITIES[1].id);
+
+  const visibleCapabilities = useMemo(
+    () => filterServiceCapabilities(SERVICE_CAPABILITIES, activeCategory),
+    [activeCategory]
+  );
+
+  const handleCardAction = (cap: ServiceCapability) => {
+    setFeaturedId(cap.id);
+    if (onSelectService) {
+      onSelectService(cap);
+      return;
+    }
+    if (onNavigate) {
+      onNavigate('/', '#hire-me');
+    } else {
+      document.querySelector('#hire-me')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <section
       id="capabilities"
-      className="scroll-mt-20 border-b border-[#e6e2da] bg-white py-16 sm:py-24"
+      className="relative scroll-mt-20 overflow-hidden bg-[#F7F5FC] py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      {/* Subtle Drifting Architectural Dot Pattern */}
+      <div
+        aria-hidden="true"
+        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-35"
+        style={{
+          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 25%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 80% 75% at 50% 50%, black 25%, transparent 100%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Centered Editorial Header + Segmented Category Bar */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-              Digital Agency Services
+            <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#6E46F4] uppercase">
+              02 · Engineering Capabilities
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] sm:text-4xl">
-              Full-spectrum software engineering, commerce, mobile, cloud, and AI.
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.025em] text-[#16122B] sm:text-[40px] sm:leading-[1.12]">
+              End-to-End AI, Mobile, SaaS &amp; Custom Software Delivery
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#524e4a]">
-              From custom web platforms and scalable backend APIs to Shopify Plus stores, native
-              and cross-platform mobile apps, and UI/UX design—delivered end-to-end by our team.
+            <p className="mt-3 text-[15px] leading-relaxed text-[#5B5572]">
+              Dedicated senior squads delivering production AI systems, mobile applications, custom
+              web platforms, UI/UX systems, and enterprise API integrations.
             </p>
           </div>
-          {onNavigate && (
+
+          <div
+            role="group"
+            aria-label="Filter engineering capabilities"
+            className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[#E5E0F3] bg-white p-1.5 shadow-xs"
+          >
+            {SERVICE_FILTER_TABS.map((tab) => {
+              const active = activeCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveCategory(tab.id)}
+                  className={`min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                    active
+                      ? 'bg-[#6E46F4] text-white shadow-xs'
+                      : 'text-[#5B5572] hover:bg-[#F7F5FC] hover:text-[#16122B]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Crisp Architectural Hairline-Divided Capability Matrix */}
+        <div className="mt-10 overflow-hidden rounded-[24px] border border-[#E2DCF3] bg-[#E8E3F5] shadow-[0_24px_60px_-26px_rgba(22,18,43,0.14)] grid grid-cols-1 gap-px md:grid-cols-2 lg:grid-cols-3">
+          {visibleCapabilities.map((cap) => {
+            const isHighlighted = cap.id === featuredId;
+            return (
+              <article
+                key={cap.id}
+                onMouseEnter={() => setFeaturedId(cap.id)}
+                className={`group flex flex-col justify-between p-7 transition-colors duration-200 sm:p-8 ${
+                  isHighlighted ? 'bg-[#FAF8FE]' : 'bg-white hover:bg-[#FAF8FE]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs font-semibold text-[#6E46F4] tabular-nums">
+                      {cap.index}
+                    </span>
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+                        isHighlighted
+                          ? 'bg-[#EAE3FD] text-[#6E46F4]'
+                          : 'bg-[#F5F2FC] text-[#6E46F4] group-hover:bg-[#EAE3FD]'
+                      }`}
+                    >
+                      <ServiceIconBadge iconKey={cap.iconKey} />
+                    </div>
+                  </div>
+                  <h3 className="mt-5 font-display text-[19px] font-bold leading-snug tracking-tight text-[#16122B]">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#5B5572]">
+                    {cap.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#F0ECF8] pt-4">
+                  <span className="text-xs font-medium text-[#7D7698]">{cap.categoryLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCardAction(cap)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E46F4] whitespace-nowrap shrink-0 transition-colors hover:text-[#4828AD]"
+                  >
+                    Scope Build
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {onNavigate && (
+          <div className="mt-9 text-center">
             <a
               href="/services"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/services');
               }}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#d6d0c4] bg-[#faf9f6] px-4 py-2 text-xs font-semibold text-[#111015] whitespace-nowrap shrink-0 transition-colors hover:border-[#111015]"
+              className="btn-agency-outline inline-flex min-h-[42px] items-center gap-2 rounded-full px-6 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
             >
-              Full Services &amp; Rates Guide
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Explore Full Services &amp; Engagement Tracks
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
-          )}
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_CAPABILITIES.map((cap) => (
-            <div
-              key={cap.index}
-              className="flex flex-col justify-between rounded-2xl border border-[#e0dbd0] bg-[#faf9f6] p-6"
-            >
-              <div>
-                <h3 className="font-display text-lg font-bold text-[#111015]">
-                  <span className="mr-2 font-mono text-sm text-[#5b21b6] tabular-nums">
-                    {cap.index}.
-                  </span>
-                  {cap.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#524e4a]">
-                  {cap.description}
-                </p>
-              </div>
-              <p className="mt-5 border-t border-[#e6e2da] pt-3.5 font-mono text-xs text-[#6d6861]">
-                {cap.stack}
-              </p>
-            </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -258,22 +402,26 @@ export function HireBriefSection({ externalBriefDraft }: HireMeSectionProps) {
   return (
     <section
       id="hire-me"
-      className="scroll-mt-20 border-b border-[#26252c] bg-[#141418] py-16 text-white sm:py-24"
+      className="cosmic-banner-bg relative scroll-mt-20 overflow-hidden py-16 text-white sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-3xl">
-          <p className="font-mono text-xs font-medium tracking-widest text-neutral-400 uppercase">
-            Start a Project · Hindara Labs Digital Agency
+      <div
+        aria-hidden="true"
+        className="hero-mesh-grid pointer-events-none absolute inset-0 opacity-60"
+      />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#C4B5FD] uppercase">
+            Start a Project · Hindara Labs
           </p>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Ready to build and launch your next website, store, or software product?
+          <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+            Turn Your Product Vision Into Production Software.
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-neutral-300">
-            Choose an engagement track below and send your project details. Every brief goes
-            directly to {FOUNDER_PROFILE.primaryName} and the Hindara Labs engineering team at{' '}
+          <p className="mt-3 text-base leading-relaxed text-[#D8D0F4]">
+            Configure your project scope or submit a brief directly to the Hindara Labs engineering
+            team at{' '}
             <a
               href={`mailto:${FOUNDER_PROFILE.email}`}
-              className="font-semibold text-white underline decoration-violet-400 underline-offset-4 hover:text-violet-200"
+              className="font-semibold text-white underline decoration-[#9A7BFF] underline-offset-4 hover:text-[#E2D9FF]"
             >
               {FOUNDER_PROFILE.email}
             </a>
@@ -281,460 +429,460 @@ export function HireBriefSection({ externalBriefDraft }: HireMeSectionProps) {
           </p>
         </div>
 
-          {/* Interactive Project Scope Configurator */}
-          <div
-            data-testid="scope-configurator"
-            className="mt-9 rounded-2xl border border-[#2a2932] bg-[#19191f] p-6 sm:p-7"
-          >
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-4 lg:col-span-7">
-                <div>
-                  <p className="font-mono text-xs font-semibold tracking-wider text-violet-300 uppercase">
-                    Interactive Scope Estimator
-                  </p>
-                  <p className="mt-1 text-sm text-neutral-300">
-                    Select the platforms and current stage you need to preview a tailored
-                    engagement track.
-                  </p>
-                </div>
+        {/* Interactive Project Scope Configurator */}
+        <div
+          data-testid="scope-configurator"
+          className="mt-10 rounded-[24px] border border-white/15 bg-white/[0.06] p-6 backdrop-blur-md sm:p-7"
+        >
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="space-y-4 lg:col-span-7">
+              <div>
+                <p className="font-mono text-xs font-semibold tracking-wider text-[#C4B5FD] uppercase">
+                  Interactive Scope Estimator
+                </p>
+                <p className="mt-1 text-sm text-[#DDD6F6]">
+                  Select your target capabilities and build stage to calculate an optimal track.
+                </p>
+              </div>
 
-                <div>
-                  <p className="text-xs font-semibold text-neutral-200">
-                    1. Target Surfaces
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {SURFACE_OPTIONS.map((opt) => {
-                      const active = selectedSurfaces.includes(opt.id);
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => toggleSurface(opt.id)}
-                          aria-pressed={active}
-                          className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                            active
-                              ? 'border-violet-400 bg-[#5b21b6] text-white'
-                              : 'border-[#2f2e38] bg-[#141418] text-neutral-300 hover:border-neutral-500'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs font-semibold text-neutral-200">
-                    2. Project Stage
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {STAGE_OPTIONS.map((opt) => {
-                      const active = projectStage === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => {
-                            setProjectStage(opt.id);
-                            setScopeAppliedToast(false);
-                          }}
-                          aria-pressed={active}
-                          className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                            active
-                              ? 'border-white bg-white text-[#111015]'
-                              : 'border-[#2f2e38] bg-[#141418] text-neutral-300 hover:border-neutral-500'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+              <div>
+                <p className="text-xs font-semibold text-white/90">1. Target Capabilities</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {SURFACE_OPTIONS.map((opt) => {
+                    const active = selectedSurfaces.includes(opt.id);
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => toggleSurface(opt.id)}
+                        aria-pressed={active}
+                        className={`min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                          active
+                            ? 'border-[#9A7BFF] bg-[#6E46F4] text-white shadow-sm'
+                            : 'border-white/20 bg-white/[0.05] text-[#DDD6F6] hover:border-white/40'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-xl border border-[#2f2e38] bg-[#141418] p-5 lg:col-span-5">
+              <div>
+                <p className="text-xs font-semibold text-white/90">2. Project Stage</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {STAGE_OPTIONS.map((opt) => {
+                    const active = projectStage === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setProjectStage(opt.id);
+                          setScopeAppliedToast(false);
+                        }}
+                        aria-pressed={active}
+                        className={`min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                          active
+                            ? 'border-white bg-white text-[#16122B]'
+                            : 'border-white/20 bg-white/[0.05] text-[#DDD6F6] hover:border-white/40'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#120A2B]/85 p-5 lg:col-span-5">
+              <div>
+                <p className="font-mono text-xs text-[#C4B5FD] tabular-nums">
+                  Recommended · {scopeRecommendation.estimatedWeeks}
+                </p>
+                <h3 className="mt-1.5 font-display text-lg font-bold text-white">
+                  {scopeRecommendation.trackTitle}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#D8D0F4]">
+                  {scopeRecommendation.architectureFocus}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={applyRecommendedScope}
+                className="mt-4 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#16122B] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFEBFD]"
+              >
+                {scopeAppliedToast ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#6E46F4]" aria-hidden="true" />
+                    Applied to Brief Below
+                  </>
+                ) : (
+                  <>
+                    Apply Scope to Hire Brief
+                    <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Engagement Track Selector */}
+        <div
+          role="group"
+          aria-label="Choose an engagement track"
+          className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3"
+        >
+          {ENGAGEMENT_TRACKS.map((track) => {
+            const selected = formInput.trackId === track.id;
+            return (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => handleTrackSelect(track.id)}
+                aria-pressed={selected}
+                className={`flex flex-col justify-between rounded-[22px] border p-6 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A7BFF] ${
+                  selected
+                    ? 'border-[#9A7BFF] bg-[#241459] shadow-[0_14px_36px_-12px_rgba(140,107,248,0.5)]'
+                    : 'border-white/15 bg-white/[0.05] hover:border-white/30'
+                }`}
+              >
                 <div>
-                  <p className="font-mono text-xs text-violet-300 tabular-nums">
-                    Recommended · {scopeRecommendation.estimatedWeeks}
+                  <p className="font-mono text-xs text-[#C4B5FD]">
+                    <span>{track.index}</span>
+                    <span aria-hidden="true" className="mx-2 text-white/30">
+                      ·
+                    </span>
+                    <span>{track.cadence}</span>
                   </p>
-                  <h3 className="mt-1.5 font-display text-lg font-bold text-white">
-                    {scopeRecommendation.trackTitle}
+                  <h3 className="mt-2 font-display text-lg font-bold text-white">
+                    {track.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-                    {scopeRecommendation.architectureFocus}
+                  <p className="mt-2 text-sm leading-relaxed text-[#D8D0F4]">
+                    {track.description}
+                  </p>
+                </div>
+                <p className="mt-4 border-t border-white/10 pt-3 text-xs font-medium text-[#C4B5FD]">
+                  Ideal for: <span className="text-white">{track.idealFor}</span>
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Crisp White Hire Brief Form / Submitted Confirmation Card */}
+        <div className="mt-8 rounded-[24px] border border-[#E8E4F3] bg-white p-6 text-[#16122B] shadow-2xl sm:p-8">
+          {submittedState ? (
+            <div data-testid="hire-brief-confirmation">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ECE8F6] pb-5">
+                <div>
+                  <p className="font-mono text-xs font-semibold text-[#6E46F4] tabular-nums">
+                    {submittedState.emailed
+                      ? `Email Sent · Reference ${submittedState.summary.briefId}`
+                      : `Inquiry Recorded · Reference ${submittedState.summary.briefId}`}
+                  </p>
+                  <h3 className="mt-1 font-display text-2xl font-bold text-[#16122B]">
+                    {submittedState.emailed
+                      ? 'Your project brief has been delivered to Hindara Labs.'
+                      : 'Your Hindara Labs project brief is ready.'}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#5B5572]">
+                    {submittedState.emailed
+                      ? `Delivered directly to ${submittedState.recipientEmail} with Reply-To set to ${submittedState.summary.clientEmail}.`
+                      : `Saved with reference ${submittedState.summary.briefId}. Click below to send directly via your email client or copy the brief text for ${submittedState.recipientEmail}.`}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={applyRecommendedScope}
-                  className="mt-4 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#111015] whitespace-nowrap shrink-0 transition-colors hover:bg-neutral-200"
+                  onClick={handleReset}
+                  className="min-h-[40px] rounded-full border border-[#DFDAEE] bg-white px-4 py-2 text-xs font-semibold text-[#16122B] hover:bg-[#F7F5FC]"
                 >
-                  {scopeAppliedToast ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-[#5b21b6]" aria-hidden="true" />
-                      Applied to Brief Below
-                    </>
-                  ) : (
-                    <>
-                      Apply Scope to Hire Brief
-                      <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </>
-                  )}
+                  Start Another Brief
+                </button>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-2.5 text-sm">
+                  <p>
+                    <span className="font-semibold text-[#16122B]">Client: </span>
+                    {submittedState.summary.clientName} ({submittedState.summary.clientEmail})
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#16122B]">Venture: </span>
+                    {submittedState.summary.companyOrProject}
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#16122B]">Track: </span>
+                    {submittedState.summary.trackTitle} ({submittedState.summary.cadence})
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#16122B]">Timeline: </span>
+                    {submittedState.summary.timelineLabel}
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#16122B]">Budget: </span>
+                    {submittedState.summary.budgetLabel}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#ECE8F6] bg-[#F7F5FC] p-4">
+                  <h4 className="font-display text-sm font-bold text-[#16122B]">
+                    Included Track Deliverables
+                  </h4>
+                  <ul className="mt-2.5 space-y-2 text-sm text-[#5B5572]">
+                    {submittedState.summary.deliverables.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#6E46F4]"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#ECE8F6] pt-5">
+                <a
+                  href={submittedState.summary.mailtoHref}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#6E46F4] px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#5832DC]"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  {submittedState.emailed ? 'Open Copy in Email App' : 'Send Brief via Email App'}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyBrief}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#DFDAEE] bg-white px-5 py-2.5 text-sm font-semibold text-[#16122B] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F7F5FC]"
+                >
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  {copiedBrief ? 'Copied Brief' : 'Copy Project Brief'}
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Interactive Engagement Track Selector */}
-          <div
-            role="group"
-            aria-label="Choose an engagement track"
-            className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3"
-          >
-            {ENGAGEMENT_TRACKS.map((track) => {
-              const selected = formInput.trackId === track.id;
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  onClick={() => handleTrackSelect(track.id)}
-                  aria-pressed={selected}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
-                    selected
-                      ? 'border-violet-400 bg-[#201c2d]'
-                      : 'border-[#2a2932] bg-[#19191f] hover:border-neutral-600'
-                  }`}
-                >
-                  <div>
-                    <p className="font-mono text-xs text-violet-300">
-                      <span>{track.index}</span>
-                      <span aria-hidden="true" className="mx-2 text-neutral-600">
-                        ·
-                      </span>
-                      <span>{track.cadence}</span>
-                    </p>
-                    <h3 className="mt-2 font-display text-lg font-bold text-white">
-                      {track.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-300">
-                      {track.description}
-                    </p>
-                  </div>
-                  <p className="mt-4 border-t border-[#2a2932] pt-3 text-xs font-medium text-neutral-400">
-                    Ideal for: <span className="text-white">{track.idealFor}</span>
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Interactive Hire Brief Form OR Submitted Confirmation Card */}
-          <div className="mt-8 rounded-2xl border border-[#e6e2da] bg-[#faf9f6] p-6 text-[#111015] shadow-2xl sm:p-8">
-            {submittedState ? (
-              <div data-testid="hire-brief-confirmation">
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e6e2da] pb-5">
-                  <div>
-                    <p className="font-mono text-xs font-semibold text-[#5b21b6] tabular-nums">
-                      {submittedState.emailed
-                        ? `Email Sent · Reference ${submittedState.summary.briefId}`
-                        : `Inquiry Recorded · Reference ${submittedState.summary.briefId}`}
-                    </p>
-                    <h3 className="mt-1 font-display text-2xl font-bold text-[#111015]">
-                      {submittedState.emailed
-                        ? `Your project brief has been emailed to ${FOUNDER_PROFILE.primaryName}.`
-                        : `Your project brief for ${FOUNDER_PROFILE.primaryName} is ready.`}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#524e4a]">
-                      {submittedState.emailed
-                        ? `Delivered directly to ${submittedState.recipientEmail} with Reply-To set to ${submittedState.summary.clientEmail}.`
-                        : `Saved with reference ${submittedState.summary.briefId}. Click below to send directly via your email client or copy the brief text for ${submittedState.recipientEmail}.`}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="min-h-[40px] rounded-xl border border-[#d6d0c4] bg-white px-4 py-2 text-xs font-semibold text-[#111015] hover:bg-[#f4f1ea]"
-                  >
-                    Start Another Brief
-                  </button>
-                </div>
-
-                <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  <div className="space-y-2.5 text-sm">
-                    <p>
-                      <span className="font-semibold text-[#2d2a27]">Client: </span>
-                      {submittedState.summary.clientName} ({submittedState.summary.clientEmail})
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[#2d2a27]">Venture: </span>
-                      {submittedState.summary.companyOrProject}
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[#2d2a27]">Track: </span>
-                      {submittedState.summary.trackTitle} ({submittedState.summary.cadence})
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[#2d2a27]">Timeline: </span>
-                      {submittedState.summary.timelineLabel}
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[#2d2a27]">Budget: </span>
-                      {submittedState.summary.budgetLabel}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#e6e2da] bg-white p-4">
-                    <h4 className="font-display text-sm font-bold text-[#111015]">
-                      Included Track Deliverables
-                    </h4>
-                    <ul className="mt-2.5 space-y-2 text-sm text-[#2d2a27]">
-                      {submittedState.summary.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#5b21b6]"
-                            aria-hidden="true"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#e6e2da] pt-5">
-                  <a
-                    href={submittedState.summary.mailtoHref}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#5b21b6] px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#4c1d95]"
-                  >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    {submittedState.emailed ? 'Open Copy in Email App' : 'Send Brief via Email App'}
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyBrief}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#d6d0c4] bg-white px-4 py-2.5 text-sm font-semibold text-[#111015] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f4f1ea]"
-                  >
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    {copiedBrief ? 'Copied Brief' : 'Copy Project Brief'}
-                  </button>
-                </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <div className="flex flex-col gap-1 border-b border-[#ECE8F6] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-display text-xl font-bold text-[#16122B]">
+                  Send a Project Brief
+                </h3>
+                <p className="text-xs font-medium text-[#5B5572]">
+                  Selected track:{' '}
+                  <span className="font-semibold text-[#6E46F4]">
+                    {ENGAGEMENT_TRACKS.find((t) => t.id === formInput.trackId)?.title}
+                  </span>
+                </p>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                <div className="flex flex-col gap-1 border-b border-[#e6e2da] pb-4 sm:flex-row sm:items-center sm:justify-between">
-                  <h3 className="font-display text-xl font-bold text-[#111015]">
-                    Send a Hire Inquiry
-                  </h3>
-                  <p className="text-xs font-medium text-[#524e4a]">
-                    Selected track:{' '}
-                    <span className="font-semibold text-[#5b21b6]">
-                      {ENGAGEMENT_TRACKS.find((t) => t.id === formInput.trackId)?.title}
-                    </span>
-                  </p>
-                </div>
 
-                {submitError && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+              {submitError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                >
+                  {submitError}
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="hire-name"
+                    className="block text-sm font-semibold text-[#16122B]"
                   >
-                    {submitError}
-                  </p>
-                )}
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                  <div>
-                    <label
-                      htmlFor="hire-name"
-                      className="block text-sm font-semibold text-[#111015]"
-                    >
-                      Your Name
-                    </label>
-                    <input
-                      id="hire-name"
-                      type="text"
-                      required
-                      value={formInput.clientName}
-                      onChange={(e) =>
-                        setFormInput((prev) => ({
-                          ...prev,
-                          clientName: e.target.value,
-                        }))
-                      }
-                      placeholder="Alex Rivera"
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d6d0c4] bg-white px-3.5 text-sm text-[#111015] focus:border-[#5b21b6] focus:outline-none"
-                    />
-                    {errors.clientName && (
-                      <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-                        {errors.clientName}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="hire-email"
-                      className="block text-sm font-semibold text-[#111015]"
-                    >
-                      Work Email
-                    </label>
-                    <input
-                      id="hire-email"
-                      type="email"
-                      required
-                      value={formInput.clientEmail}
-                      onChange={(e) =>
-                        setFormInput((prev) => ({
-                          ...prev,
-                          clientEmail: e.target.value,
-                        }))
-                      }
-                      placeholder="alex@company.com"
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d6d0c4] bg-white px-3.5 text-sm text-[#111015] focus:border-[#5b21b6] focus:outline-none"
-                    />
-                    {errors.clientEmail && (
-                      <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-                        {errors.clientEmail}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="hire-company"
-                      className="block text-sm font-semibold text-[#111015]"
-                    >
-                      Company or Venture Name
-                    </label>
-                    <input
-                      id="hire-company"
-                      type="text"
-                      value={formInput.companyOrProject}
-                      onChange={(e) =>
-                        setFormInput((prev) => ({
-                          ...prev,
-                          companyOrProject: e.target.value,
-                        }))
-                      }
-                      placeholder="Optional"
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d6d0c4] bg-white px-3.5 text-sm text-[#111015] focus:border-[#5b21b6] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="hire-timeline"
-                      className="block text-sm font-semibold text-[#111015]"
-                    >
-                      Target Timeline
-                    </label>
-                    <select
-                      id="hire-timeline"
-                      value={formInput.timeline}
-                      onChange={(e) =>
-                        setFormInput((prev) => ({
-                          ...prev,
-                          timeline: e.target.value as HireBriefInput['timeline'],
-                        }))
-                      }
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d6d0c4] bg-white px-3.5 text-sm text-[#111015] focus:border-[#5b21b6] focus:outline-none"
-                    >
-                      <option value="immediate">Immediate Kickoff (This Week)</option>
-                      <option value="next-month">Within 2–4 Weeks</option>
-                      <option value="flexible">Flexible / Exploratory Planning</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="hire-budget"
-                      className="block text-sm font-semibold text-[#111015]"
-                    >
-                      Project Budget / Retainer
-                    </label>
-                    <select
-                      id="hire-budget"
-                      value={formInput.budgetRange}
-                      onChange={(e) =>
-                        setFormInput((prev) => ({
-                          ...prev,
-                          budgetRange: e.target.value as HireBriefInput['budgetRange'],
-                        }))
-                      }
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d6d0c4] bg-white px-3.5 text-sm text-[#111015] focus:border-[#5b21b6] focus:outline-none"
-                    >
-                      <option value="under-5k">$2,500 – $5,000 (Focused Sprint)</option>
-                      <option value="5k-15k">$5,000 – $15,000 (MVP / Shopify / Mobile)</option>
-                      <option value="15k-plus">$15,000+ (Full SaaS Platform)</option>
-                      <option value="retainer">Monthly Fractional CTO Retainer</option>
-                    </select>
-                  </div>
+                    Your Name
+                  </label>
+                  <input
+                    id="hire-name"
+                    type="text"
+                    required
+                    value={formInput.clientName}
+                    onChange={(e) =>
+                      setFormInput((prev) => ({
+                        ...prev,
+                        clientName: e.target.value,
+                      }))
+                    }
+                    placeholder="Alex Rivera"
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#DFDAEE] bg-[#FAF9FE] px-3.5 text-sm text-[#16122B] focus:border-[#6E46F4] focus:bg-white focus:outline-none"
+                  />
+                  {errors.clientName && (
+                    <p role="alert" className="mt-1 text-xs font-medium text-red-600">
+                      {errors.clientName}
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label
-                    htmlFor="hire-goals"
-                    className="block text-sm font-semibold text-[#111015]"
+                    htmlFor="hire-email"
+                    className="block text-sm font-semibold text-[#16122B]"
                   >
-                    What are you building?
+                    Work Email
                   </label>
-                  <textarea
-                    id="hire-goals"
-                    rows={3}
+                  <input
+                    id="hire-email"
+                    type="email"
                     required
-                    value={formInput.projectGoals}
+                    value={formInput.clientEmail}
                     onChange={(e) =>
                       setFormInput((prev) => ({
                         ...prev,
-                        projectGoals: e.target.value,
+                        clientEmail: e.target.value,
                       }))
                     }
-                    placeholder="Share your core product problem, target users, required platforms (Web SaaS, React Native, Shopify, Webflow/Wix AI), or key integrations..."
-                    className="mt-1.5 w-full rounded-xl border border-[#d6d0c4] bg-white p-3.5 text-sm text-[#111015] focus:border-[#5b21b6] focus:outline-none"
+                    placeholder="alex@company.com"
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#DFDAEE] bg-[#FAF9FE] px-3.5 text-sm text-[#16122B] focus:border-[#6E46F4] focus:bg-white focus:outline-none"
                   />
-                  {errors.projectGoals && (
+                  {errors.clientEmail && (
                     <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-                      {errors.projectGoals}
+                      {errors.clientEmail}
                     </p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                  <button
-                    type="submit"
-                    disabled={isSending}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#111015] px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#5b21b6] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b21b6]"
+                <div>
+                  <label
+                    htmlFor="hire-company"
+                    className="block text-sm font-semibold text-[#16122B]"
                   >
-                    {isSending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    {isSending ? 'Sending Hire Inquiry...' : 'Send Hire Inquiry & Brief'}
-                  </button>
-                  <p className="text-xs text-[#524e4a]">
-                    Direct email:{' '}
-                    <a
-                      href={`mailto:${FOUNDER_PROFILE.email}`}
-                      className="font-semibold text-[#111015] hover:underline"
-                    >
-                      {FOUNDER_PROFILE.email}
-                    </a>
-                  </p>
+                    Company or Venture Name
+                  </label>
+                  <input
+                    id="hire-company"
+                    type="text"
+                    value={formInput.companyOrProject}
+                    onChange={(e) =>
+                      setFormInput((prev) => ({
+                        ...prev,
+                        companyOrProject: e.target.value,
+                      }))
+                    }
+                    placeholder="Optional"
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#DFDAEE] bg-[#FAF9FE] px-3.5 text-sm text-[#16122B] focus:border-[#6E46F4] focus:bg-white focus:outline-none"
+                  />
                 </div>
-              </form>
-            )}
-          </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="hire-timeline"
+                    className="block text-sm font-semibold text-[#16122B]"
+                  >
+                    Target Timeline
+                  </label>
+                  <select
+                    id="hire-timeline"
+                    value={formInput.timeline}
+                    onChange={(e) =>
+                      setFormInput((prev) => ({
+                        ...prev,
+                        timeline: e.target.value as HireBriefInput['timeline'],
+                      }))
+                    }
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#DFDAEE] bg-[#FAF9FE] px-3.5 text-sm text-[#16122B] focus:border-[#6E46F4] focus:bg-white focus:outline-none"
+                  >
+                    <option value="immediate">Immediate Kickoff (This Week)</option>
+                    <option value="next-month">Within 2–4 Weeks</option>
+                    <option value="flexible">Flexible / Exploratory Planning</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="hire-budget"
+                    className="block text-sm font-semibold text-[#16122B]"
+                  >
+                    Project Budget / Retainer
+                  </label>
+                  <select
+                    id="hire-budget"
+                    value={formInput.budgetRange}
+                    onChange={(e) =>
+                      setFormInput((prev) => ({
+                        ...prev,
+                        budgetRange: e.target.value as HireBriefInput['budgetRange'],
+                      }))
+                    }
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#DFDAEE] bg-[#FAF9FE] px-3.5 text-sm text-[#16122B] focus:border-[#6E46F4] focus:bg-white focus:outline-none"
+                  >
+                    <option value="under-5k">$2,500 – $5,000 (Focused Sprint)</option>
+                    <option value="5k-15k">$5,000 – $15,000 (MVP / Mobile / AI)</option>
+                    <option value="15k-plus">$15,000+ (Full SaaS / AI Platform)</option>
+                    <option value="retainer">Monthly Dedicated Engineering Retainer</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="hire-goals"
+                  className="block text-sm font-semibold text-[#16122B]"
+                >
+                  What are you building?
+                </label>
+                <textarea
+                  id="hire-goals"
+                  rows={3}
+                  required
+                  value={formInput.projectGoals}
+                  onChange={(e) =>
+                    setFormInput((prev) => ({
+                      ...prev,
+                      projectGoals: e.target.value,
+                    }))
+                  }
+                  placeholder="Share your goals across AI agents, chatbots, mobile apps, custom web platforms, SaaS, UI/UX design, or API integrations..."
+                  className="mt-1.5 w-full rounded-xl border border-[#DFDAEE] bg-[#FAF9FE] p-3.5 text-sm text-[#16122B] focus:border-[#6E46F4] focus:bg-white focus:outline-none"
+                />
+                {errors.projectGoals && (
+                  <p role="alert" className="mt-1 text-xs font-medium text-red-600">
+                    {errors.projectGoals}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <button
+                  type="submit"
+                  disabled={isSending}
+                  className="btn-agency-primary inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E46F4]"
+                >
+                  {isSending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {isSending ? 'Sending Project Brief...' : 'Send Project Brief'}
+                  {!isSending && <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
+                </button>
+                <p className="text-xs text-[#5B5572]">
+                  Direct email:{' '}
+                  <a
+                    href={`mailto:${FOUNDER_PROFILE.email}`}
+                    className="font-semibold text-[#16122B] hover:text-[#6E46F4] hover:underline"
+                  >
+                    {FOUNDER_PROFILE.email}
+                  </a>
+                </p>
+              </div>
+            </form>
+          )}
         </div>
-      </section>
+      </div>
+    </section>
   );
 }
 
-export function HireMeSection({ externalBriefDraft, onNavigate }: HireMeSectionProps) {
+export function HireMeSection({
+  externalBriefDraft,
+  onNavigate,
+  onSelectService,
+}: HireMeSectionProps) {
   return (
     <>
-      <CapabilitiesSection onNavigate={onNavigate} />
+      <CapabilitiesSection onNavigate={onNavigate} onSelectService={onSelectService} />
       <HireBriefSection externalBriefDraft={externalBriefDraft} />
     </>
   );

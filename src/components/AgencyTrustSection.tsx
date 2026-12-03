@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import {
   AGENCY_TRUST_STANDARDS,
+  FOUNDER_PROFILE,
   type AgencyTrustCategory,
 } from '../data/portfolio';
 import { filterTrustStandards, getTrustStandard } from '../utils/portfolioLogic';
@@ -14,10 +15,13 @@ const TRUST_FILTERS: Array<{ id: AgencyTrustCategory; label: string }> = [
   { id: 'all', label: 'All Standards (6)' },
   { id: 'ownership', label: 'Ownership & IP' },
   { id: 'engineering', label: 'Engineering Rigor' },
-  { id: 'collaboration', label: 'Direct Collaboration' },
+  { id: 'collaboration', label: 'Direct Access' },
 ];
 
+const SQUAD_MONOS = ['SK', 'AL', 'MK', 'RN'];
+
 export function AgencyTrustSection({ onStartBriefWithTrust }: AgencyTrustSectionProps) {
+  const [imgFailed, setImgFailed] = useState(false);
   const [activeCategory, setActiveCategory] = useState<AgencyTrustCategory>('all');
   const [selectedStandardId, setSelectedStandardId] = useState<string>(
     AGENCY_TRUST_STANDARDS[0].id
@@ -37,153 +41,197 @@ export function AgencyTrustSection({ onStartBriefWithTrust }: AgencyTrustSection
   return (
     <section
       id="agency-trust"
-      className="scroll-mt-20 border-b border-[#e6e2da] bg-white py-16 sm:py-24"
+      className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Section Header */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs font-medium tracking-widest text-[#524e4a] uppercase">
-              Agency Trust &amp; Technical Standards
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111015] text-balance sm:text-4xl">
-              Technical guarantees built for teams that expect real accountability.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#524e4a]">
-              Every Hindara Labs engagement is anchored by clear source ownership, senior-led
-              technical review, and direct founder collaboration from kickoff through production.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onStartBriefWithTrust}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#111015] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#5b21b6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b21b6]"
-          >
-            Start a Project With These Standards
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
+      <div
+        aria-hidden="true"
+        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-40"
+        style={{
+          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
+        }}
+      />
 
-        {/* Category Segmented Controls */}
-        <div
-          role="group"
-          aria-label="Filter agency trust standards"
-          className="mt-8 inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#e6e2da] bg-[#f4f1ea] p-1"
-        >
-          {TRUST_FILTERS.map((filter) => {
-            const isActive = activeCategory === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => handleCategoryChange(filter.id)}
-                className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b21b6] ${
-                  isActive
-                    ? 'bg-white text-[#111015] shadow-xs'
-                    : 'text-[#524e4a] hover:text-[#111015]'
-                }`}
-              >
-                {filter.label}
-              </button>
-            );
-          })}
-        </div>
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Top 2-Column Split: Studio Photo Left + Architectural Standards Right */}
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column: Collaboration Photo + Clean Team Credential */}
+          <div className="relative lg:col-span-5">
+            <div className="overflow-hidden rounded-[26px] border border-[#ECE8F6] bg-[#F7F5FC] shadow-[0_24px_56px_-22px_rgba(22,18,43,0.14)]">
+              {!imgFailed ? (
+                <img
+                  src={FOUNDER_PROFILE.supportCollabImagePath}
+                  alt={FOUNDER_PROFILE.supportCollabImageAlt}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgFailed(true)}
+                  className="aspect-[4/4.2] w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[4/4.2] w-full flex-col items-center justify-center bg-[#EFEBFD] p-8 text-center">
+                  <p className="font-display text-2xl font-bold text-[#6E46F4]">
+                    Senior Delivery Squad
+                  </p>
+                </div>
+              )}
+            </div>
 
-        {/* Asymmetric 12-Column Standards Matrix (Left 7) + Live Enforcement Panel (Right 5) */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-            {visibleStandards.map((standard) => {
-              const isSelected = standard.id === inspectedStandard.id;
-
-              return (
-                <button
-                  key={standard.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedStandardId(standard.id)}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b21b6] ${
-                    isSelected
-                      ? 'border-[#5b21b6] bg-[#faf9f6]'
-                      : 'border-[#e0dbd0] bg-white hover:border-[#111015]/40'
-                  }`}
-                >
-                  <div>
-                    <p
-                      className={`font-mono text-xs tabular-nums ${
-                        isSelected ? 'font-semibold text-[#5b21b6]' : 'text-[#524e4a]'
-                      }`}
-                    >
-                      {standard.index} · {standard.categoryLabel}
-                    </p>
-                    <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-[#111015]">
-                      {standard.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#524e4a]">
-                      {standard.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#e6e2da] pt-3">
-                    <span className="truncate font-mono text-[11px] font-medium text-[#111015]">
-                      {standard.benchmark}
-                    </span>
-                    <span
-                      className={`font-mono text-[11px] font-semibold whitespace-nowrap shrink-0 ${
-                        isSelected ? 'text-[#5b21b6]' : 'text-[#6d6861]'
-                      }`}
-                    >
-                      {isSelected ? 'Inspecting' : 'Inspect →'}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Standard Commitment & Verification Panel */}
-          <div className="rounded-2xl border border-[#e0dbd0] bg-[#faf9f6] p-6 sm:p-7 lg:sticky lg:top-24 lg:col-span-5">
-            <p className="font-mono text-xs font-medium text-[#5b21b6] tabular-nums">
-              Standard {inspectedStandard.index} · {inspectedStandard.categoryLabel}
-            </p>
-            <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#111015]">
-              {inspectedStandard.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#524e4a]">
-              {inspectedStandard.deliveryNote}
-            </p>
-
-            <div className="mt-6 border-t border-[#e6e2da] pt-5">
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#524e4a] uppercase">
-                How We Enforce This on Every Client Build
+            {/* Clean Squad Overlap Card */}
+            <div className="mt-4 rounded-2xl border border-[#E8E4F3] bg-white px-5 py-4 shadow-[0_18px_42px_-12px_rgba(22,18,43,0.16)] sm:absolute sm:right-4 sm:-bottom-5 sm:mt-0 sm:w-[276px]">
+              <p className="text-xs font-semibold text-[#16122B]">
+                Direct Senior Engineering Squad
               </p>
-              <ul className="mt-4 space-y-3">
-                {inspectedStandard.commitments.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#111015]">
-                    <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#5b21b6]"
-                      aria-hidden="true"
-                    />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#e6e2da] pt-4">
-              <span className="font-mono text-xs font-medium text-[#524e4a]">
-                {inspectedStandard.benchmark}
-              </span>
-              <button
-                type="button"
-                onClick={onStartBriefWithTrust}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111015] border border-[#d6d0c4] whitespace-nowrap shrink-0 transition-colors hover:border-[#5b21b6] hover:text-[#5b21b6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b21b6]"
-              >
-                Apply to Project Brief
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <div className="flex -space-x-2">
+                  {SQUAD_MONOS.map((initials, idx) => (
+                    <span
+                      key={initials}
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-white font-display text-[11px] font-bold text-white ${
+                        idx % 2 === 0 ? 'bg-[#6E46F4]' : 'bg-[#2B1767]'
+                      }`}
+                    >
+                      {initials}
+                    </span>
+                  ))}
+                </div>
+                <span className="font-mono text-[11px] font-semibold text-[#6E46F4]">
+                  Weekly Drops
+                </span>
+              </div>
             </div>
           </div>
+
+          {/* Right Column: Editorial Header, 2-Column Anchor Highlights & Clean Tabbed Standards */}
+          <div className="lg:col-span-7">
+            <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#6E46F4] uppercase">
+              04 · Agency Trust &amp; Standards
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.025em] text-[#16122B] sm:text-[38px] sm:leading-[1.13]">
+              Senior-Led Accountability Built For Long-Term Scale
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-[#5B5572]">
+              High-growth startups and enterprise organizations partner with Hindara Labs because
+              every engagement is anchored by clear repository ownership, peer-reviewed architecture,
+              and direct collaboration with the team shipping your product.
+            </p>
+
+            {/* Clean Typographic 2-Column Highlight Anchors */}
+            <div className="mt-7 grid grid-cols-1 gap-6 border-b border-[#ECE8F6] pb-7 sm:grid-cols-2">
+              <div>
+                <h3 className="font-display text-base font-bold text-[#16122B]">
+                  100% Code Ownership
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5B5572]">
+                  Every commit, database schema, and AI workflow lives directly in your GitHub
+                  organization from sprint one.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-base font-bold text-[#16122B]">
+                  Direct Engineering Access
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5B5572]">
+                  Work straight with Hindara Labs senior engineers and technical leadership with
+                  weekly working staging previews.
+                </p>
+              </div>
+            </div>
+
+            {/* Clean Un-Nested Interactive Standards Explorer */}
+            <div className="mt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  role="group"
+                  aria-label="Filter agency trust standards"
+                  className="inline-flex flex-wrap gap-1 rounded-xl bg-[#F4F1FC] p-1"
+                >
+                  {TRUST_FILTERS.map((filter) => {
+                    const active = activeCategory === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleCategoryChange(filter.id)}
+                        className={`rounded-lg px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                          active
+                            ? 'bg-white text-[#6E46F4] shadow-xs'
+                            : 'text-[#5B5572] hover:text-[#16122B]'
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {visibleStandards.map((std) => {
+                  const selected = std.id === inspectedStandard.id;
+                  return (
+                    <button
+                      key={std.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setSelectedStandardId(std.id)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+                        selected
+                          ? 'border-[#6E46F4] bg-[#6E46F4] text-white'
+                          : 'border-[#E6E0F5] bg-white text-[#5B5572] hover:border-[#8C6BF8] hover:text-[#16122B]'
+                      }`}
+                    >
+                      {std.index} · {std.title}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 border-t border-[#ECE8F6] pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-display text-base font-bold text-[#16122B]">
+                    {inspectedStandard.title}
+                  </p>
+                  <span className="font-mono text-[11px] font-semibold text-[#6E46F4]">
+                    {inspectedStandard.benchmark}
+                  </span>
+                </div>
+                <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#5B5572]">
+                  {inspectedStandard.commitments.map((point) => (
+                    <li key={point} className="flex items-start gap-2">
+                      <Check
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6E46F4]"
+                        aria-hidden="true"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={onStartBriefWithTrust}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E46F4] hover:text-[#4828AD] hover:underline"
+                  >
+                    Start a Project With These Standards
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4-Column Centered Violet Metrics Row with Vertical Hairline Dividers */}
+        <div className="mt-16 grid grid-cols-2 gap-y-8 border-t border-[#ECE8F6] pt-12 text-center md:grid-cols-4 md:divide-x md:divide-[#E8E3F5]">
+          {FOUNDER_PROFILE.achievements.map((item) => (
+            <div key={item.label} className="px-4">
+              <p className="font-display text-3xl font-bold tracking-tight text-[#8C6BF8] tabular-nums sm:text-4xl">
+                {item.metric}
+              </p>
+              <p className="mt-1.5 text-sm font-semibold text-[#16122B]">{item.label}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

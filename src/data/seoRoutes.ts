@@ -1,4 +1,9 @@
 import { BLOG_POSTS, getBlogPostBySlug } from './blog.ts';
+import {
+  CLIENT_PROJECTS,
+  SAAS_VENTURES,
+  SERVICE_CAPABILITIES,
+} from './portfolio.ts';
 
 export type StaticStudioRoute =
   | '/'
@@ -28,9 +33,9 @@ export interface RouteSeoMetadata {
 }
 
 const BASE_DOMAIN = 'https://hindaralabs.com';
-const DEFAULT_HERO_IMAGE = `${BASE_DOMAIN}/src/assets/images/hero_digital_agency_studio_1795680784450.jpg`;
+const DEFAULT_HERO_IMAGE = `${BASE_DOMAIN}/src/assets/images/hero_agency_showcase_1796209724731.jpg`;
 const DEFAULT_HERO_IMAGE_ALT =
-  'Hindara Labs full-service software, web, mobile, and e-commerce agency workspace';
+  'Hindara Labs international AI, SaaS, mobile, and custom software agency showcase';
 
 const STATIC_ROUTES: ReadonlySet<StaticStudioRoute> = new Set([
   '/',
@@ -143,11 +148,11 @@ export function normalizeRoute(pathname: string): StudioRoute {
 export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
   '/': {
     route: '/',
-    title: 'Hindara Labs | Custom Software, Web, Mobile & E-Commerce Agency',
+    title: 'Hindara Labs | AI, SaaS, Mobile & Custom Software Engineering Agency',
     description:
-      'Hindara Labs is a full-service digital development agency founded by Suleman Khan (Salman Akber / Salman Khan). Our engineering and design team builds custom web platforms, iOS & Android mobile apps, Shopify Plus stores, cloud infrastructure, and AI automation. Rated 4.9/5.',
+      'Hindara Labs is an international AI, SaaS, mobile app, and custom software development agency serving clients across the US, UK, and Europe. We engineer autonomous AI agents, chatbots, iOS & Android apps, custom web platforms, UI/UX systems, and API integrations.',
     keywords:
-      'Hindara Labs, digital product agency, custom software development agency, full stack development team, Shopify Plus agency, mobile app development agency, Webflow agency, Python Node.js React Next.js agency, Suleman Khan, Salman Akber, Salman Khan, TidyFlow, TidyAgent, Webflow AI chatbot, Wix AI chatbot, Shopify AI chatbot',
+      'custom AI development agency US UK Europe, enterprise AI agent development company London New York Berlin, SaaS product development agency, AI chatbot development agency, mobile app development agency iOS Android, custom software engineering firm, enterprise API integration services, UI UX design agency, Hindara Labs, Suleman Khan, Salman Akber, Salman Khan, TidyFlow, SlotWise, TidyAgent, Webflow AI chatbot',
     canonicalUrl: `${BASE_DOMAIN}/`,
     breadcrumbName: 'Home',
     ogType: 'website',
@@ -156,24 +161,24 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
   },
   '/projects': {
     route: '/projects',
-    title: 'Client Case Studies & Digital Builds | Hindara Labs Agency',
+    title: 'Products, Client Builds & AI Concepts | Hindara Labs Agency',
     description:
-      'Explore Hindara Labs client case studies across custom web & SaaS platforms, headless Shopify Plus storefronts, iOS & Android mobile apps, enterprise integrations, and in-house software products.',
+      'Inspect live commercial platforms founded by Hindara Labs (TidyFlow, SlotWise, TidyAgent, TidySync), enterprise client architecture case studies, and interactive AI & mobile capability concepts.',
     keywords:
-      'Hindara Labs case studies, digital agency portfolio, Shopify Plus developer, mobile app development agency, custom B2B software agency, enterprise API integrations, Suleman Khan Hindara Labs, Salman Akber portfolio',
+      'Hindara Labs portfolio, TidyFlow cleaning SaaS, SlotWise booking platform, Webflow AI chatbot, AI agent concept showcase, mobile fintech UI UX concept, headless Shopify Plus agency US UK Europe, custom B2B software case studies, Suleman Khan, Salman Akber',
     canonicalUrl: `${BASE_DOMAIN}/projects`,
-    breadcrumbName: 'Client Work & Case Studies',
+    breadcrumbName: 'Products & Portfolio',
     ogType: 'website',
     ogImage: `${BASE_DOMAIN}/src/assets/images/project_velora_commerce_1795070942706.jpg`,
-    ogImageAlt: 'Custom headless Shopify Plus storefront engineered by Hindara Labs',
+    ogImageAlt: 'Custom headless Shopify Plus storefront and digital platforms engineered by Hindara Labs',
   },
   '/services': {
     route: '/services',
-    title: 'Agency Services & Engagement Models | Hindara Labs',
+    title: 'AI, SaaS, Mobile & Custom Software Services | Hindara Labs',
     description:
-      'Partner with the Hindara Labs engineering and design team for custom web applications, mobile apps, Shopify Plus & WooCommerce stores, cloud DevOps, UI/UX design, and AI automation.',
+      'Partner with Hindara Labs for custom AI solutions, AI agents & automation, conversational chatbots, iOS & Android mobile apps, website development, SaaS products, UI/UX design, and API integrations across the US, UK & Europe.',
     keywords:
-      'digital agency services, hire software development team, Shopify Plus development services, custom web and mobile development, Python Node.js React Flutter Kotlin Swift agency, Webflow AI chatbot integration, dedicated engineering squad, Suleman Khan, Salman Akber',
+      'AI development agency services US UK Europe, hire AI agent developers London New York Amsterdam, conversational AI chatbots, iOS Android mobile app agency, SaaS product development agency, custom software development agency, UI UX design agency, API system integration services, Suleman Khan, Salman Akber',
     canonicalUrl: `${BASE_DOMAIN}/services`,
     breadcrumbName: 'Services & Retainers',
     ogType: 'website',
@@ -182,36 +187,36 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
   },
   '/about': {
     route: '/about',
-    title: 'About Hindara Labs & Engineering Team | Digital Development Agency',
+    title: 'About Hindara Labs | International AI & Software Engineering Agency',
     description:
-      'Meet Hindara Labs, a full-service software engineering and digital product agency founded by Suleman Khan (Salman Akber / Salman Khan)—building websites, mobile apps, e-commerce systems, and AI software for ambitious brands.',
+      'Meet Hindara Labs, an international digital technology and AI engineering agency founded by Suleman Khan (Salman Akber / Salman Khan)—delivering senior-led software systems with 100% IP ownership across the US, UK & Europe.',
     keywords:
-      'About Hindara Labs, Suleman Khan, Salman Akber, Salman Khan, full stack software development agency, custom web and mobile engineering team, digital product consultancy',
+      'About Hindara Labs, Suleman Khan, Salman Akber, Salman Khan, international AI software agency, senior-led engineering US UK Europe, 100% code ownership agency',
     canonicalUrl: `${BASE_DOMAIN}/about`,
     breadcrumbName: 'About Agency',
     ogType: 'website',
-    ogImage: `${BASE_DOMAIN}/images/suleman-khan-portrait.png`,
-    ogImageAlt: 'Suleman Khan, Founder and Managing Director at Hindara Labs',
+    ogImage: `${BASE_DOMAIN}/src/assets/images/about_studio_team_warm_1796281725688.jpg`,
+    ogImageAlt: 'Hindara Labs senior engineers and product designers',
   },
   '/blog': {
     route: '/blog',
-    title: 'Agency Journal & Engineering Insights | Hindara Labs',
+    title: 'Agency Journal & AI Engineering Insights | Hindara Labs',
     description:
-      'Engineering field notes and digital product playbooks from Hindara Labs covering React & Next.js storefronts, Shopify Plus integrations, lightweight Webflow/Wix AI chatbots, and scalable SaaS architecture.',
+      'Technical playbooks from Hindara Labs covering production AI agents & RAG for US/UK/EU teams, sub-second Next.js & Shopify Plus storefronts, lightweight AI chatbots, and enterprise API integration patterns.',
     keywords:
-      'Hindara Labs blog, digital agency insights, React Next.js storefront engineering, Shopify Plus webhooks, Webflow Wix Shopify AI chatbot, custom SaaS architecture',
+      'Hindara Labs insights, enterprise AI agent blueprint US UK Europe, GDPR RAG architecture, React Next.js storefront engineering, Shopify Plus webhooks, Webflow Wix Shopify AI chatbot',
     canonicalUrl: `${BASE_DOMAIN}/blog`,
     breadcrumbName: 'Agency Insights',
     ogType: 'website',
-    ogImage: `${BASE_DOMAIN}/src/assets/images/blog_technical_seo_architecture_1795680784524.jpg`,
-    ogImageAlt: 'Hindara Labs Engineering Journal and Digital Product Insights',
+    ogImage: `${BASE_DOMAIN}/src/assets/images/blog_architecture_whiteboard_1796281725116.jpg`,
+    ogImageAlt: 'Hindara Labs AI & Software Engineering Journal',
   },
   '/privacy': {
     route: '/privacy',
     title: 'Privacy Policy | Hindara Labs Digital Agency',
     description:
-      'Privacy Policy explaining how Hindara Labs (hindaralabs.com) handles client project briefs, inquiry emails, and agency communications.',
-    keywords: 'Hindara Labs privacy policy, agency client confidentiality',
+      'Privacy Policy explaining how Hindara Labs (hindaralabs.com) handles client project briefs, inquiry emails, and GDPR-aligned agency communications.',
+    keywords: 'Hindara Labs privacy policy, agency client confidentiality, GDPR data policy',
     canonicalUrl: `${BASE_DOMAIN}/privacy`,
     breadcrumbName: 'Privacy Policy',
     ogType: 'website',
@@ -222,7 +227,7 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
     route: '/terms',
     title: 'Terms of Service | Hindara Labs Digital Agency',
     description:
-      'Terms of Service governing hindaralabs.com, agency client engagements, and software portfolio previews.',
+      'Terms of Service governing hindaralabs.com, agency client engagements, concept capability showcases, and commercial software products.',
     keywords: 'Hindara Labs terms of service, digital agency terms',
     canonicalUrl: `${BASE_DOMAIN}/terms`,
     breadcrumbName: 'Terms of Service',
@@ -365,7 +370,7 @@ export function buildBlogIndexJsonLd(): string {
     '@id': `${BASE_DOMAIN}/blog#blog`,
     name: 'Hindara Labs Agency Journal & Engineering Insights',
     description:
-      'Engineering field notes on web & storefront architecture, scalable mobile engineering, AI store concierges, and dedicated full-service custom software delivery.',
+      'Engineering field notes on enterprise AI agents, web & storefront architecture, mobile engineering, and dedicated full-service custom software delivery.',
     url: `${BASE_DOMAIN}/blog`,
     publisher: {
       '@id': `${BASE_DOMAIN}/#organization`,
@@ -380,6 +385,58 @@ export function buildBlogIndexJsonLd(): string {
         '@id': `${BASE_DOMAIN}/#person`,
       },
     })),
+  });
+}
+
+export function buildServicesCatalogJsonLd(): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${BASE_DOMAIN}/services#catalog`,
+    serviceType: 'Digital Technology, AI & Custom Software Engineering',
+    provider: {
+      '@id': `${BASE_DOMAIN}/#organization`,
+    },
+    areaServed: ['United States', 'United Kingdom', 'Europe', 'Worldwide'],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Hindara Labs 9 Core Digital Engineering Capabilities',
+      itemListElement: SERVICE_CAPABILITIES.map((cap, idx) => ({
+        '@type': 'Offer',
+        position: idx + 1,
+        itemOffered: {
+          '@type': 'Service',
+          name: cap.title,
+          description: cap.description,
+        },
+      })),
+    },
+  });
+}
+
+export function buildProjectsItemListJsonLd(): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${BASE_DOMAIN}/projects#portfolio-list`,
+    name: 'Hindara Labs Live Products & Client Engineering Case Studies',
+    numberOfItems: SAAS_VENTURES.length + CLIENT_PROJECTS.length,
+    itemListElement: [
+      ...SAAS_VENTURES.map((v, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: `${v.name} — ${v.tagline}`,
+        url: v.url,
+        ...(v.logoPath ? { image: `${BASE_DOMAIN}${v.logoPath}` } : {}),
+        ...(v.legalInfo?.privacyUrl ? { sameAs: [v.legalInfo.privacyUrl, ...(v.legalInfo.termsUrl ? [v.legalInfo.termsUrl] : [])] } : {}),
+      })),
+      ...CLIENT_PROJECTS.map((c, idx) => ({
+        '@type': 'ListItem',
+        position: SAAS_VENTURES.length + idx + 1,
+        name: `${c.clientName} — ${c.title}`,
+        url: `${BASE_DOMAIN}/projects#${c.slug}`,
+      })),
+    ],
   });
 }
 
@@ -449,6 +506,14 @@ export function applyRouteSeoToHtml(
     `<link rel="canonical" href="${safeCanonical}" />`
   );
   updated = updated.replace(
+    /\s*<link\s+rel="alternate"\s+hreflang="[\s\S]*?"\s+href="[\s\S]*?"\s*\/?>/gi,
+    ''
+  );
+  updated = updated.replace(
+    `<link rel="canonical" href="${safeCanonical}" />`,
+    `<link rel="canonical" href="${safeCanonical}" />\n    <link rel="alternate" hreflang="en-US" href="${safeCanonical}" />\n    <link rel="alternate" hreflang="en-GB" href="${safeCanonical}" />\n    <link rel="alternate" hreflang="en" href="${safeCanonical}" />\n    <link rel="alternate" hreflang="x-default" href="${safeCanonical}" />`
+  );
+  updated = updated.replace(
     /<meta\s+property="og:type"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:type" content="${safeOgType}" />`
   );
@@ -495,20 +560,26 @@ export function applyRouteSeoToHtml(
     updated = updated.replace('</head>', `    ${breadcrumbScript}\n  </head>`);
   }
 
-  const articleLd =
+  const routeSpecificLd =
     meta.route === '/blog'
       ? buildBlogIndexJsonLd()
-      : buildBlogPostingJsonLd(meta.route);
+      : meta.route.startsWith('/blog/')
+        ? buildBlogPostingJsonLd(meta.route)
+        : meta.route === '/services'
+          ? buildServicesCatalogJsonLd()
+          : meta.route === '/projects'
+            ? buildProjectsItemListJsonLd()
+            : null;
 
-  if (articleLd) {
-    const articleScript = `<script id="route-article-ld" type="application/ld+json">${articleLd}</script>`;
+  if (routeSpecificLd) {
+    const routeScript = `<script id="route-article-ld" type="application/ld+json">${routeSpecificLd}</script>`;
     if (/<script id="route-article-ld"[\s\S]*?<\/script>/i.test(updated)) {
       updated = updated.replace(
         /<script id="route-article-ld"[\s\S]*?<\/script>/i,
-        articleScript
+        routeScript
       );
     } else {
-      updated = updated.replace('</head>', `    ${articleScript}\n  </head>`);
+      updated = updated.replace('</head>', `    ${routeScript}\n  </head>`);
     }
   } else {
     updated = updated.replace(/\s*<script id="route-article-ld"[\s\S]*?<\/script>/i, '');
