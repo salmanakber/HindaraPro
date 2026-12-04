@@ -25,6 +25,7 @@ import {
   type ServiceCategory,
   type ServiceIconKey,
 } from '../data/portfolio';
+import { SectionScrollPattern } from './ScrollReveal';
 import {
   filterServiceCapabilities,
   recommendEngagementScope,
@@ -144,16 +145,7 @@ export function CapabilitiesSection({
       id="capabilities"
       className="relative scroll-mt-20 overflow-hidden bg-[#F7F5FC] py-16 sm:py-24"
     >
-      {/* Subtle Drifting Architectural Dot Pattern */}
-      <div
-        aria-hidden="true"
-        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-35"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 25%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 25%, transparent 100%)',
-        }}
-      />
+      <SectionScrollPattern flip />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         {/* Centered Editorial Header + Segmented Category Bar */}
@@ -166,8 +158,9 @@ export function CapabilitiesSection({
               End-to-End AI, Mobile, SaaS &amp; Custom Software Delivery
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#5B5572]">
-              Dedicated senior squads delivering production AI systems, mobile applications, custom
-              web platforms, UI/UX systems, and enterprise API integrations.
+              Senior product squads delivering evaluated AI systems, offline-ready mobile apps,
+              multi-tenant SaaS platforms, UI/UX design systems, and fault-tolerant APIs—with 100%
+              code ownership in your repository.
             </p>
           </div>
 

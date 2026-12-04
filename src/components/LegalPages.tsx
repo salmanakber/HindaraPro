@@ -104,9 +104,10 @@ function ProductLegalRegistry() {
 
 interface LegalPageProps {
   onNavigate: (path: string) => void;
+  onOpenCookieSettings?: () => void;
 }
 
-export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
+export function PrivacyPolicyPage({ onNavigate, onOpenCookieSettings }: LegalPageProps) {
   return (
     <article className="bg-white py-14 sm:py-20">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
@@ -187,14 +188,26 @@ export function PrivacyPolicyPage({ onNavigate }: LegalPageProps) {
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-[#16122B]">
-              4. Cookies, Analytics &amp; Third-Party Links
+              4. Cookies, Preferences &amp; Third-Party Links
             </h2>
             <p>
               This agency website operates without invasive cross-site advertising trackers.
-              Clicking outbound links to Hindara Labs SaaS products, the Shopify App Store,
-              or LinkedIn directs you to external services governed by their respective
-              privacy policies.
+              You can review or update your consent for essential storage, performance analytics,
+              and functional preferences at any time. Clicking outbound links to Hindara Labs
+              SaaS products, the Shopify App Store, or LinkedIn directs you to external services
+              governed by their respective privacy policies.
             </p>
+            {onOpenCookieSettings && (
+              <div>
+                <button
+                  type="button"
+                  onClick={onOpenCookieSettings}
+                  className="btn-agency-outline inline-flex min-h-[38px] items-center rounded-full px-4 py-1.5 text-xs font-semibold"
+                >
+                  Manage Cookie Preferences
+                </button>
+              </div>
+            )}
           </section>
 
           <section className="space-y-3">

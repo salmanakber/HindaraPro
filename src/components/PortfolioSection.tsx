@@ -14,6 +14,7 @@ import {
   type UnifiedShowcaseItem,
 } from '../utils/portfolioLogic';
 import { VenturePreview } from './VenturePreview';
+import { SectionScrollPattern } from './ScrollReveal';
 
 interface PortfolioSectionProps {
   onSelectVenture: (venture: SaaSVenture) => void;
@@ -245,16 +246,7 @@ export function PortfolioSection({
         id="portfolio"
         className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24"
       >
-        {/* Subtle Drifting Architectural Dot Pattern */}
-        <div
-          aria-hidden="true"
-          className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-40"
-          style={{
-            maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-          }}
-        />
+        <SectionScrollPattern />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
           {/* Solvorry Split Header + Circular Arrows */}

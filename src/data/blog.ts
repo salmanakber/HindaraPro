@@ -501,6 +501,238 @@ export const BLOG_POSTS: BlogPost[] = [
     relatedServicePath: '/services',
     relatedServiceLabel: 'Explore UI/UX & Product Design Services',
   },
+  {
+    slug: 'agentic-ai-evaluation-guardrails-and-token-cost-control',
+    title: 'Agentic AI Systems in Production: Evaluation Harnesses, Guardrails & Token Cost Control',
+    excerpt:
+      'Scaling enterprise generative AI beyond pilot stages demands automated accuracy harnesses, tiered model routing, semantic caching, and auditable action guardrails.',
+    category: 'saas-ai-engineering',
+    categoryLabel: 'AI & SaaS Engineering',
+    publishedAt: '2026-12-03',
+    updatedAt: '2026-12-04',
+    publishedLabel: 'Dec 2026',
+    readTimeMinutes: 8,
+    authorName: 'Hindara Labs AI Systems',
+    authorRole: 'Agentic AI Architecture Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/concept_novaops_ai_1796209727907.jpg',
+    coverImageAlt:
+      'Enterprise agentic AI orchestration workspace showing automated evaluation runs, routing latency, and guardrail telemetry',
+    targetKeywords: [
+      'agentic AI development agency',
+      'production-ready AI agents consulting',
+      'enterprise generative AI development services',
+      'AI workflow automation agency',
+      'LLM evaluation and guardrails consulting',
+    ],
+    keyTakeaways: [
+      'Running offline golden-dataset evaluations before every prompt or tool schema change prevents silent accuracy regressions across customer-facing agents.',
+      'Routing routine classification and lookup steps to compact models while reserving frontier reasoning for complex synthesis cuts inference spend by 45 to 65 percent.',
+      'Every write action into billing, CRM, or fulfillment systems should enforce idempotent JSON validation plus human review thresholds on high-value mutations.',
+    ],
+    sections: [
+      {
+        heading: 'Why enterprise AI pilots stall between staging and production',
+        paragraphs: [
+          'Engineering teams often validate an AI workflow across twenty manual test prompts, ship it to operations staff, and immediately hit edge cases: verbose loop retries, ambiguous tool parameters, or unpredictable monthly API invoices.',
+          'When Hindara Labs delivers agentic AI software for B2B operations and SaaS platforms, predictable unit economics and verifiable accuracy are treated as first-class architecture requirements from sprint one.',
+        ],
+      },
+      {
+        heading: 'Tiered routing, response caching, and bounded tool execution',
+        paragraphs: [
+          'Not every step in an agent graph requires heavy frontier reasoning. By profiling latency and complexity per node, engineering teams can isolate deterministic business rules in standard TypeScript or Python services while keeping model calls focused on genuine synthesis.',
+        ],
+        bullets: [
+          'Golden-dataset CI checks measuring citation faithfulness, tool selection accuracy, and refusal behavior.',
+          'Intent-based routing sending deterministic lookups to fast models and complex policy synthesis to higher-capacity models.',
+          'Per-tenant rate limits, token budgets, and structured audit trails capturing every external tool call.',
+          'Zero-training enterprise model agreements protecting proprietary documents and customer context.',
+        ],
+      },
+      {
+        heading: 'Designing AI software leadership teams can audit cleanly',
+        paragraphs: [
+          'When product leaders can inspect exact retrieval sources, latency distributions, and per-workflow costs inside an administrative console, adoption accelerates across finance, support, and executive stakeholders alike.',
+        ],
+      },
+    ],
+    relatedServicePath: '/services',
+    relatedServiceLabel: 'Scope Custom Agentic AI Engineering',
+  },
+  {
+    slug: 'legacy-software-modernization-to-multi-tenant-cloud-saas',
+    title: 'Legacy Software Modernization: Zero-Downtime Paths From Monoliths to Cloud SaaS',
+    excerpt:
+      'Replacing aging desktop tools or brittle single-tenant codebases does not require a risky all-at-once rewrite. Here is how Hindara Labs modernizes core platforms incrementally.',
+    category: 'web-architecture',
+    categoryLabel: 'Web Architecture',
+    publishedAt: '2026-12-01',
+    updatedAt: '2026-12-04',
+    publishedLabel: 'Dec 2026',
+    readTimeMinutes: 8,
+    authorName: 'Hindara Labs Architecture',
+    authorRole: 'Cloud & SaaS Modernization Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/blog_technical_seo_architecture_1795680784524.jpg',
+    coverImageAlt:
+      'Clean software architecture topology comparing legacy monolithic system extraction with modern cloud SaaS modules',
+    targetKeywords: [
+      'legacy system modernization consulting',
+      'enterprise software consulting firm',
+      'custom multi-tenant SaaS architecture services',
+      'monolith to cloud SaaS migration',
+      'B2B SaaS product development agency',
+    ],
+    keyTakeaways: [
+      'Using a strangler-fig API boundary allows businesses to modernize high-friction workflows in 4-week increments while legacy billing or ERP tables stay live.',
+      'Dual-write reconciliation checks confirm zero lost records during database normalization from shared legacy tables to tenant-isolated PostgreSQL schemas.',
+      'Shipping modern React interfaces over cleaned domain services boosts daily staff velocity long before the old backend is retired.',
+    ],
+    sections: [
+      {
+        heading: 'Avoiding the multi-quarter freeze of big-bang rewrites',
+        paragraphs: [
+          'Organizations running profitable operations on ten-year-old software often delay modernization because a complete halt-and-rebuild threatens active customers and revenue. Yet deferring upgrades leaves teams trapped with slow release cycles, fragile manual deployments, and rising maintenance risk.',
+          'At Hindara Labs, legacy system modernization starts by mapping domain boundaries—isolating customer authentication, scheduling, reporting, or billing behind clean REST and GraphQL contracts.',
+        ],
+      },
+      {
+        heading: 'Our incremental extraction playbook for enterprise teams',
+        paragraphs: [
+          'Rather than duplicating business logic blindly, senior architects pair automated parity tests against live production payloads so every migrated module matches legacy financial calculations down to the cent.',
+        ],
+        bullets: [
+          'Domain boundary audit separating core revenue tables from auxiliary workflows.',
+          'Side-by-side API gateway routing shifting traffic module by module with instant rollback.',
+          'Automated schema migration pipelines moving spreadsheets and legacy databases into clean PostgreSQL structures.',
+          'Comprehensive automated integration tests and full source repository handover to internal teams.',
+        ],
+      },
+      {
+        heading: 'Turning aging internal tools into commercial SaaS products',
+        paragraphs: [
+          'Several B2B companies partner with Hindara Labs specifically to transform an internal operational tool into a multi-tenant commercial platform ready for external customers, automated subscriptions, and clean mobile access.',
+        ],
+      },
+    ],
+    relatedServicePath: '/services',
+    relatedServiceLabel: 'Plan Your Legacy Modernization Roadmap',
+  },
+  {
+    slug: 'enterprise-api-integration-crm-erp-and-billing-pipelines',
+    title: 'Custom API Integration Services: Connecting CRM, ERP & Billing Without Fragile Connectors',
+    excerpt:
+      'When revenue depends on Salesforce, NetSuite, QuickBooks, and Stripe staying synchronized, low-code automations break silently. Learn how to engineer durable integration bridges.',
+    category: 'saas-ai-engineering',
+    categoryLabel: 'AI & SaaS Engineering',
+    publishedAt: '2026-11-29',
+    updatedAt: '2026-12-04',
+    publishedLabel: 'Dec 2026',
+    readTimeMinutes: 7,
+    authorName: 'Hindara Labs Engineering',
+    authorRole: 'API & Distributed Systems Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/project_freightgrid_ops_1795070943490.jpg',
+    coverImageAlt:
+      'Operational software dashboard and tablet displaying synchronized fleet invoices, ERP reconciliation, and webhook telemetry',
+    targetKeywords: [
+      'custom API integration services company',
+      'enterprise API development and management services',
+      'CRM and ERP integration development services',
+      'secure webhook and data pipeline development',
+      'custom middleware integration agency',
+    ],
+    keyTakeaways: [
+      'Low-code connector zaps fail silently under API rate limits and webhook burst spikes, creating costly billing and inventory discrepancies.',
+      'Dedicated queue-backed integration middleware guarantees idempotent processing, exponential backoff retries, and dead-letter visibility.',
+      'Canonical internal data contracts decouple your core product from vendor API churn across CRM, ERP, and payment providers.',
+    ],
+    sections: [
+      {
+        heading: 'Where fragile middleware silently breaks growing B2B operations',
+        paragraphs: [
+          'Point-and-click automation tools help teams validate simple workflows early on, but as order volume or contract customization expands, rate limits, partial updates, and schema changes trigger silent synchronization failures between CRM, warehouse, and accounting ledgers.',
+          'Building a clean integration service owned directly inside your infrastructure gives engineering and finance teams complete visibility into every synced payload.',
+        ],
+      },
+      {
+        heading: 'Designing durable API bridges across Salesforce, HubSpot, QuickBooks & Stripe',
+        paragraphs: [
+          'Whether orchestrating two-way QuickBooks invoicing inside TidyFlow or building bespoke multi-ERP bridges for B2B clients, Hindara Labs treats webhook ingestion and reconciliation as mission-critical infrastructure.',
+        ],
+        bullets: [
+          'Cryptographic HMAC and OAuth verification on every inbound webhook before queue dispatch.',
+          'Composite idempotency keys guaranteeing duplicate deliveries never trigger double invoices.',
+          'Scheduled reconciliation sweeps comparing ledger totals and flagging drifted records automatically.',
+          'Clear operations replay console allowing staff to inspect and re-run failed events with one click.',
+        ],
+      },
+      {
+        heading: 'Reliable integrations remove hours of manual spreadsheet cleanup',
+        paragraphs: [
+          'When finance, operations, and customer success share a single source of truth updated in seconds, teams recover hours of weekly manual reconciliation and eliminate embarrassing customer billing mismatches.',
+        ],
+      },
+    ],
+    relatedServicePath: '/projects',
+    relatedServiceLabel: 'See Our Live Integration Case Studies',
+  },
+  {
+    slug: 'headless-shopify-plus-vs-custom-shopify-apps-architecture',
+    title: 'Headless Shopify Plus vs. Custom Shopify App Development: Choosing the Right Stack',
+    excerpt:
+      'Many brands invest in full headless rebuilds when a focused custom Shopify app and lean theme architecture deliver faster conversion gains at a fraction of maintenance cost.',
+    category: 'shopify-commerce',
+    categoryLabel: 'Shopify & Commerce',
+    publishedAt: '2026-11-24',
+    updatedAt: '2026-12-03',
+    publishedLabel: 'Nov 2026',
+    readTimeMinutes: 7,
+    authorName: 'Hindara Labs Commerce',
+    authorRole: 'Shopify Plus & Storefront Team, Hindara Labs',
+    coverImagePath: '/src/assets/images/blog_ecommerce_ai_concierge_1795680785242.jpg',
+    coverImageAlt:
+      'Modern commerce engineering monitor displaying Shopify Plus checkout customization, storefront performance, and conversational assistant flow',
+    targetKeywords: [
+      'Shopify Plus custom app development agency',
+      'headless Shopify Plus engineering',
+      'custom Shopify integration developer',
+      'ecommerce website development agency',
+      'Shopify AI sales assistant integration',
+    ],
+    keyTakeaways: [
+      'Choose custom Shopify Theme App Extensions and Shopify Functions when merchandising velocity and zero checkout regressions matter most.',
+      'Reserve full headless React or Next.js storefronts for brands requiring multi-brand localization, complex custom configurators, or unified app-and-web logins.',
+      'Custom private Shopify apps replace costly recurring third-party scripts while keeping storefront interaction ultra-responsive.',
+    ],
+    sections: [
+      {
+        heading: 'Matching commerce architecture to real merchandising complexity',
+        paragraphs: [
+          'Going fully headless with custom storefront APIs gives engineering teams absolute creative freedom, yet also shifts merchandising previews, international tax rules, and app compatibility onto internal engineering.',
+          'Evaluating whether a brand needs full headless orchestration—or high-precision custom Shopify apps plus streamlined templates—saves months of unnecessary complexity.',
+        ],
+      },
+      {
+        heading: 'When custom Shopify apps beat both bloated app stores and heavy rebuilds',
+        paragraphs: [
+          'From our published Shopify App Store engineering (TidyAgent and TidySync) to bespoke brand builds like warranty claims portals and bundled subscription flows, replacing five slow third-party apps with one clean tailored extension transforms mobile responsiveness overnight.',
+        ],
+        bullets: [
+          'Lightweight Shopify Theme App Extensions keeping storefront bundle sizes strictly bounded.',
+          'Custom Shopify Functions implementing tiered B2B discounts and bundle pricing natively at checkout.',
+          'Private GraphQL Admin workers syncing ERP stock, wholesale pricing, and returns without CSV imports.',
+          'Embedded catalog-trained AI shopping concierges guiding buyer sizing and compatibility inline.',
+        ],
+      },
+      {
+        heading: 'Shipping measurable commerce revenue without technical bloat',
+        paragraphs: [
+          'Our commerce architects work alongside brand directors to scope only the custom engineering that moves repeat orders, average order value, and operational margin—delivering clean code your team controls completely.',
+        ],
+      },
+    ],
+    relatedServicePath: '/projects',
+    relatedServiceLabel: 'Explore Shopify Plus & Commerce Case Studies',
+  },
 ];
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {

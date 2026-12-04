@@ -203,14 +203,14 @@ export const FOUNDER_PROFILE = {
   studioDeskImageAlt:
     'Hindara Labs engineering studio workstation displaying cloud topology, SaaS interfaces, and mobile builds',
   bioLead:
-    'Hindara Labs is a full-service AI, SaaS, mobile application, and custom software engineering agency partnering with startups, growth companies, and enterprise product teams worldwide.',
+    'Hindara Labs is an architecture-first AI, SaaS, mobile application, and custom software engineering agency partnering with funded startups, scaleups, and enterprise product teams worldwide.',
   bioExtended:
-    'Our senior multidisciplinary team combines AI agents and retrieval pipelines, full-stack web architecture, native iOS and Android mobility, UI/UX design systems, and mission-critical API integrations under one roof. Alongside bespoke client delivery across industries, we design and maintain proprietary software platforms including TidyFlow, SlotWise, TidyAgent, and TidySync.',
+    'Rather than shipping fragile prototypes or delegating work to disconnected subcontractors, our senior engineering squads combine grounded AI agents and evaluation pipelines, sub-second web platforms, offline-ready iOS and Android apps, UI/UX design systems, and idempotent API integrations inside one accountable team. Operating live commercial platforms including TidyFlow, SlotWise, TidyAgent, and TidySync keeps our standards anchored in real production uptime.',
   founderNote: {
     name: 'Suleman Khan',
     title: 'Founder & Principal Architect',
     summary:
-      'Founded Hindara Labs to bridge senior software craftsmanship with accountable agency delivery—pairing architectural leadership across AI, web, mobile, and SaaS systems with weekly production releases.',
+      'Founded Hindara Labs to replace bloated dev-shop layers with senior-led software craftsmanship—pairing architectural ownership across AI, web, mobile, and SaaS systems with weekly live staging releases.',
   },
   achievements: [
     {
@@ -776,8 +776,8 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'ai-agent',
     title: 'AI Development & AI-Powered Solutions',
     description:
-      'Production RAG search, custom LLM integrations, document intelligence, and predictive analytics engineered for reliability.',
-    stack: 'Python · Gemini & OpenAI · Vector DBs · FastAPI · Eval Suites',
+      'Production hybrid RAG search, permission-filtered vector pipelines, citation grounding, and automated accuracy evaluation suites—built beyond fragile chat wrappers.',
+    stack: 'Python · Gemini & OpenAI · pgvector · FastAPI · Automated Evals',
   },
   {
     id: 'ai-agents',
@@ -788,8 +788,8 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'ai-agent',
     title: 'AI Agents & Intelligent Automation',
     description:
-      'Autonomous multi-step AI agents that execute CRM, ERP, finance, and operations workflows with strict guardrails and audit trails.',
-    stack: 'Multi-Agent Systems · Function Calling · Webhooks · Queues',
+      'Stateful multi-step AI agents executing CRM, ERP, finance, and ops workflows with deterministic schema guardrails, cost-capped routing, and human review gates.',
+    stack: 'Multi-Agent Systems · Typed Tool Calling · Queues · Audit Logs',
   },
   {
     id: 'ai-chatbots',
@@ -800,8 +800,8 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'ai-agent',
     title: 'AI Chatbots & Conversational AI',
     description:
-      'Fast multilingual AI concierges for customer support, lead qualification, Shopify, Webflow, and authenticated client portals.',
-    stack: 'Streaming Chat · Multilingual Voice · Catalog Grounding · Escalation',
+      'Sub-second catalog-grounded AI concierges for Shopify, Webflow, Wix, and client portals delivering multilingual support, lead capture, and instant escalation.',
+    stack: 'Streaming Chat · Multilingual Voice · Catalog Grounding · Handoff',
   },
   {
     id: 'mobile-apps',
@@ -812,7 +812,7 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'mobile-app',
     title: 'Mobile App Development (iOS & Android)',
     description:
-      'Native and cross-platform iOS & Android applications featuring offline sync, biometric security, and seamless store approval.',
+      'Offline-resilient native and cross-platform mobile applications with local sync queues, biometric security, 60fps gestures, and guided App Store & Play launches.',
     stack: 'Swift · Kotlin · React Native · Flutter · App Store & Play',
   },
   {
@@ -824,7 +824,7 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'web-saas',
     title: 'Website Design & Development',
     description:
-      'High-converting brand websites, headless Shopify Plus storefronts, and sub-second Next.js marketing platforms engineered for conversion.',
+      'Conversion-engineered flagship websites, edge-cached Next.js platforms, and headless Shopify Plus storefronts built for sub-second mobile browsing.',
     stack: 'Next.js · React · TypeScript · Shopify Plus · Edge CDN',
   },
   {
@@ -836,7 +836,7 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'web-saas',
     title: 'SaaS Product Development',
     description:
-      'Complete 0-to-1 multi-tenant SaaS products featuring workspace permissions, Stripe Connect billing, and scalable cloud architecture.',
+      'Organization-first 0-to-1 multi-tenant SaaS products shipping with role-based permissions, idempotent Stripe Connect usage billing, and automated CI/CD.',
     stack: 'Multi-Tenant PostgreSQL · Stripe Billing · Next.js · Node.js',
   },
   {
@@ -848,7 +848,7 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'web-saas',
     title: 'Custom Software Development',
     description:
-      'Bespoke internal platforms, B2B operational control towers, legacy system modernization, and GDPR-ready enterprise tooling.',
+      'Bespoke internal platforms, operational dispatch control towers, legacy modernization, and GDPR-aligned enterprise software owned cleanly in your repo.',
     stack: 'TypeScript · Python · Go · Cloud DevOps · Automated QA',
   },
   {
@@ -860,8 +860,8 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'web-saas',
     title: 'UI/UX Design',
     description:
-      'Bespoke product design systems, high-clarity SaaS interfaces, interactive Figma prototypes, and WCAG-accessible experiences.',
-    stack: 'Figma Systems · Prototypes · Design Tokens · WCAG AA',
+      'High-clarity product design systems, AI workflow ergonomics (streaming feedback, citation drawers, error recovery), and WCAG AA accessible Figma prototypes.',
+    stack: 'Figma Systems · Interactive Prototypes · Design Tokens · WCAG AA',
   },
   {
     id: 'api-integrations',
@@ -872,7 +872,7 @@ export const SERVICE_CAPABILITIES: ServiceCapability[] = [
     recommendedSurface: 'shopify-app',
     title: 'API Development & System Integrations',
     description:
-      'High-availability REST & GraphQL APIs bridging QuickBooks, NetSuite, Salesforce, Shopify Plus, Stripe, and internal ERPs.',
+      'Idempotent REST and GraphQL APIs connecting QuickBooks, NetSuite, Salesforce, Shopify Plus, Stripe, and ERPs with resilient dead-letter retry queues.',
     stack: 'GraphQL · REST · Idempotent Webhooks · ERP & CRM Sync',
   },
 ];
@@ -1017,6 +1017,12 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: 'Why choose Hindara Labs over a traditional software agency?',
     answer:
       'Many traditional agencies sell senior expertise and delegate delivery to disconnected subcontractors. At Hindara Labs, you work directly with senior architects and product designers who build commercial software of their own, enforce GDPR and enterprise security standards, and ship working builds weekly.',
+  },
+  {
+    id: 'ai-guardrails-cost',
+    question: 'How do you prevent AI hallucinations, data leaks, and runaway token costs?',
+    answer:
+      'Every AI agent and RAG workflow we engineer enforces row-level tenant isolation, permission-filtered retrieval, strict typed JSON tool schemas with human approval gates for high-stakes mutations, intelligent model routing and response caching, and automated evaluation suites before production release.',
   },
 ];
 

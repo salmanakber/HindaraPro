@@ -1,6 +1,19 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /.data/
+Disallow: /assets/aistudio/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /.data/
+Disallow: /assets/aistudio/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /.data/
 Disallow: /assets/aistudio/
 
 Sitemap: https://hindaralabs.com/sitemap.xml

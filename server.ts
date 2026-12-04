@@ -223,6 +223,36 @@ async function createServer() {
     next();
   });
 
+  app.get('/robots.txt', (_req, res) => {
+    const robotsPath = path.resolve(process.cwd(), 'public', 'robots.txt');
+    if (!fs.existsSync(robotsPath)) {
+      res.status(404).type('text/plain').send('Not found');
+      return;
+    }
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      })
+      .send(fs.readFileSync(robotsPath, 'utf-8'));
+  });
+
+  app.get('/sitemap.xml', (_req, res) => {
+    const sitemapPath = path.resolve(process.cwd(), 'public', 'sitemap.xml');
+    if (!fs.existsSync(sitemapPath)) {
+      res.status(404).type('text/plain').send('Not found');
+      return;
+    }
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      })
+      .send(fs.readFileSync(sitemapPath, 'utf-8'));
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });

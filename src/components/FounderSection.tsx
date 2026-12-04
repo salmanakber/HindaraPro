@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Star } from 'lucide-react';
 import { FOUNDER_PROFILE, STUDIO_RATING_SUMMARY } from '../data/portfolio';
+import { SectionScrollPattern } from './ScrollReveal';
 
 interface FounderSectionProps {
   onNavigate: (path: string, hash?: string) => void;
@@ -14,16 +15,7 @@ export function FounderSection({ onNavigate }: FounderSectionProps) {
       id="founder"
       className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24"
     >
-      {/* Subtle Drifting Architectural Dot Pattern */}
-      <div
-        aria-hidden="true"
-        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-35"
-        style={{
-          maskImage: 'radial-gradient(ellipse 75% 70% at 50% 50%, black 20%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 75% 70% at 50% 50%, black 20%, transparent 100%)',
-        }}
-      />
+      <SectionScrollPattern />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">

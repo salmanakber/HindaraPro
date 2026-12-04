@@ -6,6 +6,7 @@ import {
   type AgencyTrustCategory,
 } from '../data/portfolio';
 import { filterTrustStandards, getTrustStandard } from '../utils/portfolioLogic';
+import { SectionScrollPattern } from './ScrollReveal';
 
 interface AgencyTrustSectionProps {
   onStartBriefWithTrust: () => void;
@@ -43,15 +44,7 @@ export function AgencyTrustSection({ onStartBriefWithTrust }: AgencyTrustSection
       id="agency-trust"
       className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-40"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-        }}
-      />
+      <SectionScrollPattern flip />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         {/* Top 2-Column Split: Studio Photo Left + Architectural Standards Right */}

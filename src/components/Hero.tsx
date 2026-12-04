@@ -160,9 +160,9 @@ export function Hero({ onNavigate }: HeroProps) {
             </h1>
 
             <p className="mx-auto mt-3.5 max-w-xl text-[15px] leading-relaxed text-[#DCD5F6] sm:text-base">
-              Hindara Labs is an international technology agency building autonomous AI agents,
-              conversational chatbots, SaaS platforms, iOS &amp; Android apps, and custom digital
-              systems.
+              Hindara Labs engineers production AI agents, multi-tenant SaaS platforms, iOS &amp;
+              Android apps, and enterprise API integrations—built for speed, cost predictability,
+              and 100% repository ownership.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

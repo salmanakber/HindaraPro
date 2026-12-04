@@ -8,6 +8,7 @@ import {
   type BlogCategory,
   type BlogPost,
 } from '../data/blog';
+import { SectionScrollPattern } from './ScrollReveal';
 
 interface InsightsProps {
   onNavigate: (path: string, hash?: string) => void;
@@ -36,28 +37,20 @@ function ArticleCoverImage({ post }: { post: BlogPost }) {
 }
 
 export function InsightsPreviewSection({ onNavigate }: InsightsProps) {
-  const featuredPosts = BLOG_POSTS.slice(0, 3);
+  const featuredPosts = BLOG_POSTS.slice(0, 6);
 
   return (
     <section
       id="insights"
       className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-40"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-        }}
-      />
+      <SectionScrollPattern />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         {/* Editorial Section Header */}
         <div className="mx-auto max-w-2xl text-center">
           <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#6E46F4] uppercase">
-            06 · Engineering Journal
+            07 · Engineering Journal
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.025em] text-[#16122B] sm:text-[40px] sm:leading-[1.12]">
             Our Latest Articles &amp; Engineering Notes

@@ -3,9 +3,12 @@ import { Minus, Plus } from 'lucide-react';
 import { FAQ_ITEMS, FOUNDER_PROFILE } from '../data/portfolio';
 import { BrandSunburstMark } from './Navbar';
 
+import { SectionScrollPattern } from './ScrollReveal';
+
 interface FooterProps {
   currentPath: string;
   onNavigate: (path: string, hash?: string) => void;
+  onOpenCookieSettings?: () => void;
 }
 
 export function FaqSection() {
@@ -13,21 +16,13 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24">
-      <div
-        aria-hidden="true"
-        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-40"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 20%, transparent 100%)',
-        }}
-      />
+      <SectionScrollPattern flip />
 
       <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6">
         {/* Centered Editorial FAQ Header */}
         <div className="mx-auto max-w-2xl text-center">
           <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#6E46F4] uppercase">
-            07 · Questions &amp; Engagement Details
+            08 · Questions &amp; Engagement Details
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.025em] text-[#16122B] sm:text-[40px] sm:leading-[1.12]">
             Frequently Asked Questions
@@ -74,7 +69,7 @@ export function FaqSection() {
   );
 }
 
-export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
+export function SiteFooter({ currentPath, onNavigate, onOpenCookieSettings }: FooterProps) {
   const handleAnchor = (hash: string) => {
     if (currentPath !== '/') {
       onNavigate('/', hash);
@@ -211,45 +206,10 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
           </div>
         </div>
 
-        {/* Hairline Legal, Product Suite & Copyright Bar */}
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/75 lg:flex-row lg:items-center lg:justify-between">
+        {/* Hairline Legal & Copyright Bar */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/75 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Hindara Labs. All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              href="https://tidyflowapp.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white hover:underline"
-            >
-              TidyFlow
-            </a>
-            <a
-              href="https://slotwise.hindaralabs.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white hover:underline"
-            >
-              SlotWise
-            </a>
-            <a
-              href="https://agent.tidyflowapp.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white hover:underline"
-            >
-              tidyAgent
-            </a>
-            <a
-              href="https://sync.tidyflowapp.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white hover:underline"
-            >
-              TidySync
-            </a>
-            <span aria-hidden="true" className="text-white/30">
-              ·
-            </span>
             <a
               href="/privacy"
               onClick={(e) => {
@@ -270,9 +230,19 @@ export function SiteFooter({ currentPath, onNavigate }: FooterProps) {
             >
               Terms Of Use
             </a>
+            {onOpenCookieSettings && (
+              <button
+                type="button"
+                onClick={onOpenCookieSettings}
+                className="text-left text-white/85 hover:text-white hover:underline"
+              >
+                Cookie Settings
+              </button>
+            )}
           </div>
         </div>
       </div>
     </footer>
   );
 }
+

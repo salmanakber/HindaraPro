@@ -49,6 +49,16 @@ import {
   validateHireBrief,
   type HireBriefInput,
 } from './portfolioLogic.ts';
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  COOKIE_CONSENT_VERSION,
+  createConsentRecord,
+  parseStoredConsent,
+  readStoredConsent,
+  summarizeConsentStatus,
+  writeStoredConsent,
+  type StorageLike,
+} from './cookieConsent.ts';
 
 test('filterVentures returns all 6 SaaS products with accurate TidyAgent Webflow/Wix/Shopify copy', () => {
   const result = filterVentures(SAAS_VENTURES, 'all', '');
@@ -230,7 +240,7 @@ test('buildHireScopeSummary generates structured brief details and mailto URI', 
 });
 
 test('BLOG_POSTS and filterBlogPosts maintain editorial agency articles without alias or public SEO jargon leaks', () => {
-  assert.equal(BLOG_POSTS.length, 8);
+  assert.equal(BLOG_POSTS.length, 12);
   assert.equal(SERVICE_CAPABILITIES.length, 9);
   assert.equal(/\b(us|uk|europe)\b/i.test(BLOG_POSTS[0].title), false);
   assert.equal(/\b(us|uk|europe)\b/i.test(ROUTE_SEO['/'].title), false);
@@ -238,7 +248,7 @@ test('BLOG_POSTS and filterBlogPosts maintain editorial agency articles without 
   assert.equal(FOUNDER_PROFILE.founderNote.name, 'Suleman Khan');
 
   const archPosts = filterBlogPosts(BLOG_POSTS, 'web-architecture', '');
-  assert.equal(archPosts.length, 3);
+  assert.equal(archPosts.length, 4);
   assert.ok(archPosts.some((p) => p.slug === 'sub-second-web-architecture-for-nextjs-and-shopify-plus'));
 
   const webflowPosts = filterBlogPosts(BLOG_POSTS, 'all', 'Webflow');
@@ -490,7 +500,7 @@ test('AGENCY_TRUST_STANDARDS and trust helpers cover ownership, senior engineeri
 
 test('canonical redirects, 404 noindex handling, and sitemap URLs prevent alternate-canonical duplicates', () => {
   const canonicalUrls = getAllCanonicalUrls();
-  assert.equal(canonicalUrls.length, 15);
+  assert.equal(canonicalUrls.length, 7 + BLOG_POSTS.length);
   for (const url of canonicalUrls) {
     const pathOnly = url.replace('https://hindaralabs.com', '') || '/';
     assert.equal(isKnownStudioRoute(pathOnly), true, `Expected known route: ${pathOnly}`);
@@ -542,6 +552,12 @@ test('canonical redirects, 404 noindex handling, and sitemap URLs prevent altern
 
   assert.equal(FOUNDER_PROFILE.lightLogoPath, '/assets/aistudio/Glossy_Lavender_Ribbon_Emblem_7b48ceec.png');
   assert.equal(PARTNER_PLATFORMS.length, 8);
+
+  const footerSrc = fs.readFileSync('src/components/FaqAndFooter.tsx', 'utf-8');
+  assert.equal(footerSrc.includes('https://tidyflowapp.com/'), false);
+  assert.equal(footerSrc.includes('https://slotwise.hindaralabs.com/'), false);
+  assert.equal(footerSrc.includes('https://agent.tidyflowapp.com/'), false);
+  assert.equal(footerSrc.includes('https://sync.tidyflowapp.com/'), false);
 });
 
 test('flagship products (TidyFlow, SlotWise, TidyAgent, TidySync) include verified logos, legal info, and schema links', () => {
@@ -571,5 +587,51 @@ test('flagship products (TidyFlow, SlotWise, TidyAgent, TidySync) include verifi
   assert.equal(tidySync?.legalInfo?.privacyUrl, 'https://sync.tidyflowapp.com/privacy');
   assert.equal(fs.existsSync(`public${SAAS_VENTURES.find((v) => v.id === 'tidyflow')?.imagePath}`), true);
   assert.equal(fs.existsSync(`public${slotwise?.imagePath}`), true);
+});
+
+test('cookieConsent helpers persist, parse, and summarize consent modes cleanly', () => {
+  const store = new Map<string, string>();
+  const mockStorage: StorageLike = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, val) => {
+      store.set(key, val);
+    },
+    removeItem: (key) => {
+      store.delete(key);
+    },
+  };
+
+  assert.equal(readStoredConsent(mockStorage), null);
+  assert.equal(summarizeConsentStatus(null), 'Not configured yet');
+
+  const allConsent = createConsentRecord('all', undefined, '2026-12-04T00:00:00.000Z');
+  assert.equal(allConsent.version, COOKIE_CONSENT_VERSION);
+  assert.equal(allConsent.preferences.necessary, true);
+  assert.equal(allConsent.preferences.analytics, true);
+  assert.equal(allConsent.preferences.functional, true);
+
+  assert.equal(writeStoredConsent(allConsent, mockStorage), true);
+  const reloaded = readStoredConsent(mockStorage);
+  assert.deepEqual(reloaded, allConsent);
+  assert.ok(summarizeConsentStatus(reloaded).includes('All cookies enabled'));
+
+  const customConsent = createConsentRecord(
+    'custom',
+    { analytics: true, functional: false },
+    '2026-12-04T00:00:00.000Z'
+  );
+  assert.equal(customConsent.preferences.necessary, true);
+  assert.equal(customConsent.preferences.analytics, true);
+  assert.equal(customConsent.preferences.functional, false);
+  assert.equal(summarizeConsentStatus(customConsent), 'Custom (Strictly Necessary, Product Analytics)');
+
+  const essentialConsent = createConsentRecord('essential');
+  assert.equal(essentialConsent.preferences.analytics, false);
+  assert.equal(essentialConsent.preferences.functional, false);
+  assert.equal(summarizeConsentStatus(essentialConsent), 'Essential cookies only');
+
+  mockStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, '{bad json');
+  assert.equal(readStoredConsent(mockStorage), null);
+  assert.equal(parseStoredConsent(JSON.stringify({ version: 'old-version', preferences: {} })), null);
 });
 

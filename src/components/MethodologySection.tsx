@@ -5,6 +5,7 @@ import {
   getAdjacentMethodologyPhaseId,
   getMethodologyPhase,
 } from '../utils/portfolioLogic';
+import { SectionScrollPattern } from './ScrollReveal';
 
 interface MethodologySectionProps {
   onStartDiscovery: () => void;
@@ -23,21 +24,13 @@ export function MethodologySection({ onStartDiscovery }: MethodologySectionProps
       id="methodology"
       className="relative scroll-mt-20 overflow-hidden bg-[#F7F5FC] py-16 sm:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="body-pattern-dots scroll-parallax-layer pointer-events-none absolute -inset-8 opacity-40"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, black 25%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 25%, transparent 100%)',
-        }}
-      />
+      <SectionScrollPattern />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#6E46F4] uppercase">
-              05 · 0 → 1 Product Development Lifecycle
+              06 · 0 → 1 Product Development Lifecycle
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.025em] text-[#16122B] sm:text-[40px] sm:leading-[1.12]">
               Our Agency Methodology

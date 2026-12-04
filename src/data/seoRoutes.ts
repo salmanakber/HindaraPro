@@ -150,9 +150,9 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
     route: '/',
     title: 'Hindara Labs | AI, SaaS, Mobile & Custom Software Engineering Agency',
     description:
-      'Hindara Labs is an international AI, SaaS, mobile app, and custom software development agency serving clients across the US, UK, and Europe. We engineer autonomous AI agents, chatbots, iOS & Android apps, custom web platforms, UI/UX systems, and API integrations.',
+      'Hindara Labs is a senior-led custom AI software development agency, B2B SaaS product engineering partner, mobile app studio, and enterprise API integration firm serving teams across the US, UK, and Europe.',
     keywords:
-      'custom AI development agency US UK Europe, enterprise AI agent development company London New York Berlin, SaaS product development agency, AI chatbot development agency, mobile app development agency iOS Android, custom software engineering firm, enterprise API integration services, UI UX design agency, Hindara Labs, Suleman Khan, Salman Akber, Salman Khan, TidyFlow, SlotWise, TidyAgent, Webflow AI chatbot',
+      'custom AI software development agency, enterprise generative AI development services, agentic AI development agency, RAG application development company, B2B SaaS product development agency, custom multi-tenant SaaS architecture services, legacy system modernization consulting, iOS and Android app development agency, React Native mobile app development company, custom API integration services company, CRM and ERP integration development, AI chatbot development agency, UI UX design agency, Hindara Labs, Suleman Khan, Salman Akber, TidyFlow, SlotWise, TidyAgent, Webflow AI chatbot',
     canonicalUrl: `${BASE_DOMAIN}/`,
     breadcrumbName: 'Home',
     ogType: 'website',
@@ -163,9 +163,9 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
     route: '/projects',
     title: 'Products, Client Builds & AI Concepts | Hindara Labs Agency',
     description:
-      'Inspect live commercial platforms founded by Hindara Labs (TidyFlow, SlotWise, TidyAgent, TidySync), enterprise client architecture case studies, and interactive AI & mobile capability concepts.',
+      'Inspect live commercial SaaS products founded by Hindara Labs (TidyFlow, SlotWise, TidyAgent, TidySync), quantified client case studies, and interactive agentic AI & mobile architecture concepts.',
     keywords:
-      'Hindara Labs portfolio, TidyFlow cleaning SaaS, SlotWise booking platform, Webflow AI chatbot, AI agent concept showcase, mobile fintech UI UX concept, headless Shopify Plus agency US UK Europe, custom B2B software case studies, Suleman Khan, Salman Akber',
+      'Hindara Labs portfolio, TidyFlow cleaning SaaS, SlotWise booking platform, Webflow AI chatbot, agentic AI concept showcase, mobile fintech UI UX concept, headless Shopify Plus agency US UK Europe, custom B2B SaaS case studies, ERP QuickBooks integration portfolio, Suleman Khan, Salman Akber',
     canonicalUrl: `${BASE_DOMAIN}/projects`,
     breadcrumbName: 'Products & Portfolio',
     ogType: 'website',
@@ -176,9 +176,9 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
     route: '/services',
     title: 'AI, SaaS, Mobile & Custom Software Services | Hindara Labs',
     description:
-      'Partner with Hindara Labs for custom AI solutions, AI agents & automation, conversational chatbots, iOS & Android mobile apps, website development, SaaS products, UI/UX design, and API integrations across the US, UK & Europe.',
+      'Partner with Hindara Labs for enterprise generative AI, agentic AI workflows, conversational chatbots, iOS & Android apps, B2B SaaS engineering, legacy modernization, UI/UX design, and custom CRM/ERP API integrations.',
     keywords:
-      'AI development agency services US UK Europe, hire AI agent developers London New York Amsterdam, conversational AI chatbots, iOS Android mobile app agency, SaaS product development agency, custom software development agency, UI UX design agency, API system integration services, Suleman Khan, Salman Akber',
+      'enterprise generative AI development services, custom AI agents development agency, RAG application development company, B2B SaaS product development agency, legacy system modernization consulting, iOS Android mobile app development agency, custom API integration services company, enterprise API development and management, UI UX design agency, dedicated software engineering team, Suleman Khan, Salman Akber',
     canonicalUrl: `${BASE_DOMAIN}/services`,
     breadcrumbName: 'Services & Retainers',
     ogType: 'website',
@@ -189,9 +189,9 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
     route: '/about',
     title: 'About Hindara Labs | International AI & Software Engineering Agency',
     description:
-      'Meet Hindara Labs, an international digital technology and AI engineering agency founded by Suleman Khan (Salman Akber / Salman Khan)—delivering senior-led software systems with 100% IP ownership across the US, UK & Europe.',
+      'Meet Hindara Labs, an architecture-first AI, B2B SaaS, mobile, and custom software engineering agency founded by Suleman Khan (Salman Akber / Salman Khan)—delivering senior-led software with 100% IP ownership across the US, UK & Europe.',
     keywords:
-      'About Hindara Labs, Suleman Khan, Salman Akber, Salman Khan, international AI software agency, senior-led engineering US UK Europe, 100% code ownership agency',
+      'About Hindara Labs, Suleman Khan, Salman Akber, Salman Khan, international AI software agency, senior-led engineering US UK Europe, 100% code ownership agency, enterprise software consulting firm',
     canonicalUrl: `${BASE_DOMAIN}/about`,
     breadcrumbName: 'About Agency',
     ogType: 'website',
@@ -202,9 +202,9 @@ export const ROUTE_SEO: Record<StaticStudioRoute, RouteSeoMetadata> = {
     route: '/blog',
     title: 'Agency Journal & AI Engineering Insights | Hindara Labs',
     description:
-      'Technical playbooks from Hindara Labs covering production AI agents & RAG for US/UK/EU teams, sub-second Next.js & Shopify Plus storefronts, lightweight AI chatbots, and enterprise API integration patterns.',
+      'Twelve in-depth engineering playbooks from Hindara Labs covering agentic AI guardrails, RAG systems, legacy software modernization, multi-tenant SaaS, Shopify Plus apps, and enterprise CRM/ERP API bridges.',
     keywords:
-      'Hindara Labs insights, enterprise AI agent blueprint US UK Europe, GDPR RAG architecture, React Next.js storefront engineering, Shopify Plus webhooks, Webflow Wix Shopify AI chatbot',
+      'Hindara Labs insights, agentic AI development blueprint, RAG application engineering, legacy system modernization guide, multi-tenant SaaS architecture, enterprise CRM ERP API integrations, headless Shopify Plus engineering, Webflow Wix Shopify AI chatbot',
     canonicalUrl: `${BASE_DOMAIN}/blog`,
     breadcrumbName: 'Agency Insights',
     ogType: 'website',

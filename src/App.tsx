@@ -16,6 +16,7 @@ import {
 } from './components/HireMeSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { AgencyTrustSection } from './components/AgencyTrustSection';
+import { ClientOutcomesSection } from './components/ClientOutcomesSection';
 import { MethodologySection } from './components/MethodologySection';
 import {
   BlogArchivePage,
@@ -44,6 +45,12 @@ import {
 } from './data/seoRoutes';
 import { StudioChatbot } from './components/StudioChatbot';
 import { ScrollBodyEffects, ScrollReveal } from './components/ScrollReveal';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import {
+  readStoredConsent,
+  writeStoredConsent,
+  type StoredCookieConsent,
+} from './utils/cookieConsent';
 import type { BuildSurface, HireBriefInput, ProjectStage } from './utils/portfolioLogic';
 
 function upsertMeta(selector: string, content: string) {
@@ -65,6 +72,12 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ClientCaseStudy | null>(null);
   const [externalBriefDraft, setExternalBriefDraft] = useState<ExternalBriefDraft | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [cookieConsent, setCookieConsent] = useState<StoredCookieConsent | null>(() =>
+    readStoredConsent()
+  );
+  const [cookieBannerOpen, setCookieBannerOpen] = useState<boolean>(
+    () => readStoredConsent() === null
+  );
   const [queuedPrompt, setQueuedPrompt] = useState<{
     id: number;
     text: string;
@@ -334,7 +347,10 @@ export default function App() {
         ) : activeArticleSlug ? (
           <BlogPostReaderPage slug={activeArticleSlug} onNavigate={navigate} />
         ) : route === '/privacy' ? (
-          <PrivacyPolicyPage onNavigate={navigate} />
+          <PrivacyPolicyPage
+            onNavigate={navigate}
+            onOpenCookieSettings={() => setCookieBannerOpen(true)}
+          />
         ) : route === '/terms' ? (
           <TermsOfServicePage onNavigate={navigate} />
         ) : (
@@ -358,6 +374,12 @@ export default function App() {
             </ScrollReveal>
             <ScrollReveal>
               <AgencyTrustSection onStartBriefWithTrust={handleJumpToHire} />
+            </ScrollReveal>
+            <ScrollReveal>
+              <ClientOutcomesSection
+                onInspectProject={setSelectedProject}
+                onNavigate={navigate}
+              />
             </ScrollReveal>
             <ScrollReveal>
               <MethodologySection
@@ -385,7 +407,11 @@ export default function App() {
           </>
         )}
       </main>
-      <SiteFooter currentPath={route} onNavigate={navigate} />
+      <SiteFooter
+        currentPath={route}
+        onNavigate={navigate}
+        onOpenCookieSettings={() => setCookieBannerOpen(true)}
+      />
       <VentureModal
         venture={selectedVenture}
         onClose={() => setSelectedVenture(null)}
@@ -415,6 +441,17 @@ export default function App() {
         onApplyBriefDraft={handleApplyBriefDraft}
         onInspectVenture={handleInspectById}
         onInspectClientProject={setSelectedProject}
+      />
+      <CookieConsentBanner
+        consent={cookieConsent}
+        isOpen={cookieBannerOpen}
+        onSaveConsent={(record) => {
+          writeStoredConsent(record);
+          setCookieConsent(record);
+          setCookieBannerOpen(false);
+        }}
+        onDismissWithoutSaving={() => setCookieBannerOpen(false)}
+        onNavigatePrivacy={() => navigate('/privacy')}
       />
     </div>
   );
